@@ -58,7 +58,7 @@
 
   /* radio wheel */
   .wheel-wrap { display: flex; justify-content: center; padding-top: 10px; }
-  .wheel { position: relative; width: min(84vw, 62vh, 560px); aspect-ratio: 1; }
+  .wheel { position: relative; width: min(84vw, 56vh, 560px); aspect-ratio: 1; }
   .wheel::before {
     content: ""; position: absolute; inset: 9%; border-radius: 50%;
     background: radial-gradient(circle, #1d1726 55%, #120e19 100%);
@@ -129,6 +129,24 @@
   .vol input { width: 120px; }
   .live { color: var(--pink); font-weight: 800; font-size: 11px; letter-spacing: 1px; }
   .err { color: var(--orange); font-size: 12px; }
+  .radio-tools {
+    display: flex; flex-wrap: wrap; align-items: center; gap: 8px;
+    max-width: 900px; margin: 0 auto 6px; padding: 10px 14px;
+    background: var(--panel); border: 1px solid var(--line); border-radius: 14px;
+  }
+  .radio-tools .lbl { font-weight: 800; margin-right: 4px; }
+  .radio-tools .note { color: var(--dim); font-size: 12px; flex-basis: 100%; }
+  .chip {
+    display: inline-flex; align-items: center; gap: 6px; padding: 4px 6px 4px 12px;
+    border-radius: 999px; background: var(--panel2); border: 1px solid var(--line); font-size: 13px;
+  }
+  .chip button { background: none; border: none; color: var(--dim); width: 22px; height: 22px; border-radius: 50%; }
+  .chip button:hover { color: var(--pink); background: #2b2236; }
+  .st.custom::after {
+    content: "★"; position: absolute; top: -4px; right: -4px; font-size: 12px;
+    background: var(--teal); color: #0d0b14; border-radius: 50%; width: 18px; height: 18px;
+    display: flex; align-items: center; justify-content: center;
+  }
   @media (max-width: 760px) {
     .lib { grid-template-columns: 1fr; height: auto; }
     .groups { max-height: 200px; }
@@ -144,6 +162,8 @@
   <div class="spacer"></div>
   <button class="btn primary" id="pick">Add folder</button>
   <input type="file" id="dir" webkitdirectory directory multiple hidden>
+  <input type="file" id="customDir" webkitdirectory directory multiple hidden>
+  <input type="file" id="customZip" accept=".zip,application/zip" multiple hidden>
 </header>
 <nav>
   <button data-v="radio" class="on">Radio</button>
@@ -180,6 +200,7 @@
   </div>
 </footer>
 
+<script src="https://cdnjs.cloudflare.com/ajax/libs/jszip/3.10.1/jszip.min.js"></script>
 <script>
 const AUDIO = /\.(mp3|ogg|oga|opus|wav|m4a|aac|flac|webm|weba|mp4|m4b)$/i;
 const CATS = { radio: new Map(), music: new Map(), talk: new Map() };
@@ -227,16 +248,17 @@ function prettify(name) {
 
 function addFiles(entries) {
   let added = 0;
-  for (const { file, path } of entries) {
+  for (const e of entries) {
+    const { file, path } = e;
     if (!AUDIO.test(file.name)) continue;
     const key = path + "|" + file.size;
     if (seen.has(key)) continue;
     seen.add(key);
     const parts = path.split("/").filter(Boolean);
-    const { cat, group } = categorize(parts);
+    const { cat, group } = e.group ? { cat: "radio", group: e.group } : categorize(parts);
     const map = CATS[cat];
-    if (!map.has(group)) map.set(group, { name: group, cat, tracks: [] });
-    map.get(group).tracks.push({ file, path, name: prettify(file.name), group, cat });
+    if (!map.has(group)) map.set(group, { name: group, cat, tracks: [], custom: !!e.custom });
+    map.get(group).tracks.push({ file, path, name: prettify(file.name), group, cat, key });
     added++;
   }
   for (const map of Object.values(CATS))
@@ -279,6 +301,128 @@ document.addEventListener("drop", async e => {
   addFiles(out);
 });
 
+/* ---------- custom stations (saved in IndexedDB) ---------- */
+const DB = {
+  db: null,
+  open() {
+    if (this.db) return Promise.resolve(this.db);
+    return new Promise((res, rej) => {
+      const r = indexedDB.open("leonida-radio", 1);
+      r.onupgradeneeded = () => r.result.createObjectStore("custom", { keyPath: "id", autoIncrement: true });
+      r.onsuccess = () => res(this.db = r.result);
+      r.onerror = () => rej(r.error);
+    });
+  },
+  async tx(mode, fn) {
+    const db = await this.open();
+    return new Promise((res, rej) => {
+      const t = db.transaction("custom", mode);
+      const out = fn(t.objectStore("custom"));
+      t.oncomplete = () => res(out && out.result !== undefined ? out.result : undefined);
+      t.onerror = () => rej(t.error);
+    });
+  },
+  putMany(recs) { return this.tx("readwrite", s => { recs.forEach(r => s.put(r)); }); },
+  all() { return this.tx("readonly", s => s.getAll()); },
+  delStation(name) {
+    return this.tx("readwrite", s => {
+      s.openCursor().onsuccess = e => {
+        const c = e.target.result;
+        if (!c) return;
+        if (c.value.station === name) c.delete();
+        c.continue();
+      };
+    });
+  }
+};
+
+const MIME = { mp3: "audio/mpeg", ogg: "audio/ogg", oga: "audio/ogg", opus: "audio/ogg", wav: "audio/wav",
+  m4a: "audio/mp4", m4b: "audio/mp4", mp4: "audio/mp4", aac: "audio/aac", flac: "audio/flac", webm: "audio/webm", weba: "audio/webm" };
+
+// Work out which station each file belongs to, using the same layout as Radio.zip
+function customStation(parts) {
+  const dirs = parts.slice(0, -1);
+  let idx = -1;
+  dirs.forEach((d, i) => { if (/^radio$/i.test(d.trim())) idx = i; });
+  if (idx >= 0) return dirs[idx + 1] || dirs[idx];
+  return dirs[1] || dirs[0] || "Custom station";
+}
+
+async function addCustom(entries) {
+  entries = entries.filter(e => AUDIO.test(e.file.name));
+  if (!entries.length) { alert("No audio files found in that upload."); return; }
+  // decide final station names (don't merge into a built-in station with the same name)
+  const rename = new Map();
+  const recs = entries.map(e => {
+    const raw = customStation(e.path.split("/").filter(Boolean));
+    if (!rename.has(raw)) {
+      const ex = CATS.radio.get(raw);
+      rename.set(raw, ex && !ex.custom ? raw + " (custom)" : raw);
+    }
+    return { station: rename.get(raw), path: "custom/" + e.path, file: e.file };
+  });
+  $("counts").textContent = "Saving custom station...";
+  try {
+    if (navigator.storage && navigator.storage.persist) navigator.storage.persist();
+    await DB.putMany(recs);
+  } catch (err) {
+    alert("Couldn't save the station in this browser (it may be out of storage space). It will play now but won't be there next visit.");
+  }
+  addFiles(recs.map(r => ({ file: r.file, path: r.path, group: r.station, custom: true })));
+  const first = CATS.radio.get(recs[0].station);
+  if (first) tuneIn(first);
+}
+
+async function removeCustom(name) {
+  const st = CATS.radio.get(name);
+  if (!st || !confirm(`Remove the custom station "${name}"?`)) return;
+  if (mode && mode.type === "radio" && mode.st === st) { audio.pause(); audio.removeAttribute("src"); mode = null; curTrack = null; $("npTitle").textContent = "Not playing"; $("npSub").textContent = "Pick a station or a track"; }
+  st.tracks.forEach(t => seen.delete(t.key));
+  CATS.radio.delete(name);
+  try { await DB.delStation(name); } catch {}
+  renderAll();
+}
+
+$("customDir").onchange = e => {
+  const files = [...e.target.files].map(f => ({ file: f, path: f.webkitRelativePath || f.name }));
+  e.target.value = "";
+  addCustom(files);
+};
+
+$("customZip").onchange = async e => {
+  const zips = [...e.target.files];
+  e.target.value = "";
+  const out = [];
+  for (const z of zips) {
+    if (z.size > 1.5 * 1024 ** 3 && !confirm(`${z.name} is over 1.5 GB. Browsers often run out of memory opening zips this big. Try anyway? (Extracting it and using "From folder" is safer.)`)) continue;
+    if (typeof JSZip === "undefined") { alert("The zip reader couldn't load (are you offline?). Extract the zip and use From folder instead."); return; }
+    const root = z.name.replace(/\.zip$/i, "");
+    try {
+      $("counts").textContent = `Opening ${z.name}...`;
+      const zip = await JSZip.loadAsync(z);
+      const items = Object.values(zip.files).filter(f => !f.dir && AUDIO.test(f.name) && !/(^|\/)__MACOSX\//.test(f.name));
+      let n = 0;
+      for (const f of items) {
+        const base = f.name.split("/").pop();
+        const ext = base.split(".").pop().toLowerCase();
+        const blob = await f.async("blob");
+        out.push({ file: new File([blob], base, { type: MIME[ext] || "" }), path: root + "/" + f.name });
+        if (++n % 10 === 0) $("counts").textContent = `Unpacking ${z.name}: ${n} / ${items.length}`;
+      }
+    } catch (err) {
+      alert(`Couldn't open ${z.name}: ${err.message || err}`);
+    }
+  }
+  if (out.length) addCustom(out); else renderAll();
+};
+
+async function loadSavedCustom() {
+  try {
+    const recs = await DB.all();
+    if (recs.length) addFiles(recs.map(r => ({ file: r.file, path: r.path, group: r.station, custom: true })));
+  } catch {}
+}
+
 /* ---------- rendering ---------- */
 function hue(s) { let h = 0; for (const c of s) h = (h * 31 + c.charCodeAt(0)) % 360; return h; }
 function initials(s) {
@@ -315,14 +459,28 @@ function renderAll() {
 function renderRadio() {
   const v = $("v-radio");
   const stations = [...CATS.radio.values()];
-  if (!stations.length) { v.innerHTML = emptyState("radio stations"); return; }
+  const customs = stations.filter(s => s.custom);
+  const tools = `<div class="radio-tools">
+    <span class="lbl">Custom stations</span>
+    <button class="btn" data-add="dir">+ From folder</button>
+    <button class="btn" data-add="zip">+ From zip</button>
+    ${customs.map(s => `<span class="chip">${esc(s.name)} <small>${s.tracks.length}</small><button title="Remove ${esc(s.name)}" data-rm="${esc(s.name)}">&times;</button></span>`).join("")}
+    <span class="note">Same layout as Radio.zip: a folder of audio files is one station, and a folder of folders adds one station per subfolder. Custom stations are saved in this browser, so they're still here next time.</span>
+  </div>`;
+  const bindTools = () => {
+    v.querySelector("[data-add=dir]").onclick = () => $("customDir").click();
+    v.querySelector("[data-add=zip]").onclick = () => $("customZip").click();
+    v.querySelectorAll("[data-rm]").forEach(b => b.onclick = () => removeCustom(b.dataset.rm));
+  };
+  if (!stations.length) { v.innerHTML = tools + emptyState("radio stations"); bindTools(); return; }
   const cur = mode && mode.type === "radio" ? mode.st : null;
-  v.innerHTML = `<div class="wheel-wrap"><div class="wheel" id="wheel">
+  v.innerHTML = tools + `<div class="wheel-wrap"><div class="wheel" id="wheel">
     <div class="center">
       <div class="name" id="cName">${cur ? esc(cur.name) : "Radio off"}</div>
       <div class="now" id="cNow">${cur && curTrack ? esc(curTrack.name) : "Pick a station"}</div>
       <div class="hint">Q / E to switch stations · Space to pause</div>
     </div></div></div>`;
+  bindTools();
   const wheel = $("wheel");
   const place = () => {
     wheel.querySelectorAll(".st").forEach(b => b.remove());
@@ -333,10 +491,10 @@ function renderRadio() {
     stations.forEach((st, i) => {
       const a = (-90 + i * 360 / n) * Math.PI / 180;
       const b = document.createElement("button");
-      b.className = "st" + (cur === st ? " on" : "");
+      b.className = "st" + (cur === st ? " on" : "") + (st.custom ? " custom" : "");
       b.style.cssText = `--c:hsl(${hue(st.name)} 85% 62%);width:${d}px;height:${d}px;left:${size / 2 + r * Math.cos(a)}px;top:${size / 2 + r * Math.sin(a)}px;font-size:${d * 0.28}px`;
       b.textContent = initials(st.name);
-      b.title = `${st.name} (${st.tracks.length} files)`;
+      b.title = `${st.name} (${st.tracks.length} files${st.custom ? ", custom" : ""})`;
       b.onmouseenter = () => { $("cName").textContent = st.name; };
       b.onmouseleave = () => { const c = mode && mode.type === "radio" ? mode.st : null; $("cName").textContent = c ? c.name : "Radio off"; };
       b.onclick = () => (cur === st && !audio.paused) ? audio.pause() : tuneIn(st);
@@ -566,6 +724,7 @@ document.addEventListener("keydown", e => {
 });
 
 renderAll();
+loadSavedCustom();
 </script>
 </body>
 </html>
