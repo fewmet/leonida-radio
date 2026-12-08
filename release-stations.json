@@ -1,1 +1,1510 @@
-{"stations": []}
+{
+ "stations": [
+  {
+   "name": "Arcade themes",
+   "cat": "music",
+   "tracks": [
+    {
+     "name": "Arcade theme 001",
+     "url": "https://github.com/fewmet/leonida-radio/releases/download/stations/Arcade-themes__51119__Arcade-theme-001.opus",
+     "size": 983862,
+     "release": "stations"
+    },
+    {
+     "name": "Arcade theme 002",
+     "url": "https://github.com/fewmet/leonida-radio/releases/download/stations/Arcade-themes__51119__Arcade-theme-002.opus",
+     "size": 1597359,
+     "release": "stations"
+    },
+    {
+     "name": "Arcade theme 003",
+     "url": "https://github.com/fewmet/leonida-radio/releases/download/stations/Arcade-themes__51119__Arcade-theme-003.opus",
+     "size": 1548978,
+     "release": "stations"
+    },
+    {
+     "name": "Arcade theme 004",
+     "url": "https://github.com/fewmet/leonida-radio/releases/download/stations/Arcade-themes__51119__Arcade-theme-004.opus",
+     "size": 1239318,
+     "release": "stations"
+    },
+    {
+     "name": "Arcade theme 005",
+     "url": "https://github.com/fewmet/leonida-radio/releases/download/stations/Arcade-themes__51119__Arcade-theme-005.opus",
+     "size": 936152,
+     "release": "stations"
+    },
+    {
+     "name": "Arcade theme 006",
+     "url": "https://github.com/fewmet/leonida-radio/releases/download/stations/Arcade-themes__51119__Arcade-theme-006.opus",
+     "size": 1182887,
+     "release": "stations"
+    },
+    {
+     "name": "Arcade theme 007",
+     "url": "https://github.com/fewmet/leonida-radio/releases/download/stations/Arcade-themes__51119__Arcade-theme-007.opus",
+     "size": 1535749,
+     "release": "stations"
+    },
+    {
+     "name": "Arcade theme 008",
+     "url": "https://github.com/fewmet/leonida-radio/releases/download/stations/Arcade-themes__51119__Arcade-theme-008.opus",
+     "size": 794873,
+     "release": "stations"
+    },
+    {
+     "name": "Arcade theme 009",
+     "url": "https://github.com/fewmet/leonida-radio/releases/download/stations/Arcade-themes__51119__Arcade-theme-009.opus",
+     "size": 1032914,
+     "release": "stations"
+    },
+    {
+     "name": "Arcade theme 010",
+     "url": "https://github.com/fewmet/leonida-radio/releases/download/stations/Arcade-themes__51119__Arcade-theme-010.opus",
+     "size": 1578629,
+     "release": "stations"
+    },
+    {
+     "name": "Arcade theme 011",
+     "url": "https://github.com/fewmet/leonida-radio/releases/download/stations/Arcade-themes__51119__Arcade-theme-011.opus",
+     "size": 1032914,
+     "release": "stations"
+    },
+    {
+     "name": "Arcade theme 012",
+     "url": "https://github.com/fewmet/leonida-radio/releases/download/stations/Arcade-themes__51119__Arcade-theme-012.opus",
+     "size": 1273504,
+     "release": "stations"
+    },
+    {
+     "name": "Arcade theme 013",
+     "url": "https://github.com/fewmet/leonida-radio/releases/download/stations/Arcade-themes__51119__Arcade-theme-013.opus",
+     "size": 1006778,
+     "release": "stations"
+    },
+    {
+     "name": "Arcade theme 014",
+     "url": "https://github.com/fewmet/leonida-radio/releases/download/stations/Arcade-themes__51119__Arcade-theme-014.opus",
+     "size": 946456,
+     "release": "stations"
+    },
+    {
+     "name": "Arcade theme 015",
+     "url": "https://github.com/fewmet/leonida-radio/releases/download/stations/Arcade-themes__51119__Arcade-theme-015.opus",
+     "size": 1032914,
+     "release": "stations"
+    },
+    {
+     "name": "Arcade theme 016",
+     "url": "https://github.com/fewmet/leonida-radio/releases/download/stations/Arcade-themes__51119__Arcade-theme-016.opus",
+     "size": 1458656,
+     "release": "stations"
+    },
+    {
+     "name": "Arcade theme 017",
+     "url": "https://github.com/fewmet/leonida-radio/releases/download/stations/Arcade-themes__51119__Arcade-theme-017.opus",
+     "size": 1065168,
+     "release": "stations"
+    },
+    {
+     "name": "Arcade theme 018",
+     "url": "https://github.com/fewmet/leonida-radio/releases/download/stations/Arcade-themes__51119__Arcade-theme-018.opus",
+     "size": 1264810,
+     "release": "stations"
+    },
+    {
+     "name": "Arcade theme 019",
+     "url": "https://github.com/fewmet/leonida-radio/releases/download/stations/Arcade-themes__51119__Arcade-theme-019.opus",
+     "size": 1441241,
+     "release": "stations"
+    },
+    {
+     "name": "Arcade theme 020",
+     "url": "https://github.com/fewmet/leonida-radio/releases/download/stations/Arcade-themes__51119__Arcade-theme-020.opus",
+     "size": 1191903,
+     "release": "stations"
+    },
+    {
+     "name": "Arcade theme 021",
+     "url": "https://github.com/fewmet/leonida-radio/releases/download/stations/Arcade-themes__51119__Arcade-theme-021.opus",
+     "size": 1298674,
+     "release": "stations"
+    },
+    {
+     "name": "Arcade theme 022",
+     "url": "https://github.com/fewmet/leonida-radio/releases/download/stations/Arcade-themes__51119__Arcade-theme-022.opus",
+     "size": 1355454,
+     "release": "stations"
+    },
+    {
+     "name": "Arcade theme 023",
+     "url": "https://github.com/fewmet/leonida-radio/releases/download/stations/Arcade-themes__51119__Arcade-theme-023.opus",
+     "size": 983862,
+     "release": "stations"
+    },
+    {
+     "name": "Arcade theme 024",
+     "url": "https://github.com/fewmet/leonida-radio/releases/download/stations/Arcade-themes__51119__Arcade-theme-024.opus",
+     "size": 953889,
+     "release": "stations"
+    }
+   ]
+  },
+  {
+   "name": "Background music",
+   "cat": "music",
+   "tracks": [
+    {
+     "name": "Elevator cue 001",
+     "url": "https://github.com/fewmet/leonida-radio/releases/download/stations/Background-music__51119__Elevator-cue-001.opus",
+     "size": 1356098,
+     "release": "stations"
+    },
+    {
+     "name": "Elevator cue 002",
+     "url": "https://github.com/fewmet/leonida-radio/releases/download/stations/Background-music__51119__Elevator-cue-002.opus",
+     "size": 1175132,
+     "release": "stations"
+    },
+    {
+     "name": "Elevator cue 003",
+     "url": "https://github.com/fewmet/leonida-radio/releases/download/stations/Background-music__51119__Elevator-cue-003.opus",
+     "size": 1810230,
+     "release": "stations"
+    },
+    {
+     "name": "Elevator cue 004",
+     "url": "https://github.com/fewmet/leonida-radio/releases/download/stations/Background-music__51119__Elevator-cue-004.opus",
+     "size": 1660552,
+     "release": "stations"
+    },
+    {
+     "name": "Elevator cue 005",
+     "url": "https://github.com/fewmet/leonida-radio/releases/download/stations/Background-music__51119__Elevator-cue-005.opus",
+     "size": 3003628,
+     "release": "stations"
+    },
+    {
+     "name": "Elevator Muzak VC",
+     "url": "https://github.com/fewmet/leonida-radio/releases/download/stations/Background-music__51119__Elevator-Muzak-VC.opus",
+     "size": 2766875,
+     "release": "stations"
+    },
+    {
+     "name": "Lobby music 001",
+     "url": "https://github.com/fewmet/leonida-radio/releases/download/stations/Background-music__51119__Lobby-music-001.opus",
+     "size": 15870076,
+     "release": "stations"
+    },
+    {
+     "name": "Lobby music 002",
+     "url": "https://github.com/fewmet/leonida-radio/releases/download/stations/Background-music__51119__Lobby-music-002.opus",
+     "size": 15870076,
+     "release": "stations"
+    },
+    {
+     "name": "Lobby music 001",
+     "url": "https://github.com/fewmet/leonida-radio/releases/download/stations/Background-music__51119__Lobby-music-001-2.opus",
+     "size": 15870076,
+     "release": "stations"
+    },
+    {
+     "name": "Lobby music 002",
+     "url": "https://github.com/fewmet/leonida-radio/releases/download/stations/Background-music__51119__Lobby-music-002-2.opus",
+     "size": 15869754,
+     "release": "stations"
+    },
+    {
+     "name": "Meditation",
+     "url": "https://github.com/fewmet/leonida-radio/releases/download/stations/Background-music__51119__Meditation.opus",
+     "size": 5049503,
+     "release": "stations"
+    },
+    {
+     "name": "Backbeat background cue 001",
+     "url": "https://github.com/fewmet/leonida-radio/releases/download/stations/Background-music__51119__Backbeat-background-cue-001.opus",
+     "size": 3467813,
+     "release": "stations"
+    },
+    {
+     "name": "Backbeat background cue 002",
+     "url": "https://github.com/fewmet/leonida-radio/releases/download/stations/Background-music__51119__Backbeat-background-cue-002.opus",
+     "size": 3157187,
+     "release": "stations"
+    },
+    {
+     "name": "Backbeat background cue 003",
+     "url": "https://github.com/fewmet/leonida-radio/releases/download/stations/Background-music__51119__Backbeat-background-cue-003.opus",
+     "size": 2498909,
+     "release": "stations"
+    },
+    {
+     "name": "Backbeat background cue 004",
+     "url": "https://github.com/fewmet/leonida-radio/releases/download/stations/Background-music__51119__Backbeat-background-cue-004.opus",
+     "size": 2397934,
+     "release": "stations"
+    },
+    {
+     "name": "Backbeat background cue 005",
+     "url": "https://github.com/fewmet/leonida-radio/releases/download/stations/Background-music__51119__Backbeat-background-cue-005.opus",
+     "size": 1932528,
+     "release": "stations"
+    },
+    {
+     "name": "Backbeat background cue 006",
+     "url": "https://github.com/fewmet/leonida-radio/releases/download/stations/Background-music__51119__Backbeat-background-cue-006.opus",
+     "size": 2891749,
+     "release": "stations"
+    },
+    {
+     "name": "Country background cue 001",
+     "url": "https://github.com/fewmet/leonida-radio/releases/download/stations/Background-music__51119__Country-background-cue-001.opus",
+     "size": 1937040,
+     "release": "stations"
+    },
+    {
+     "name": "Country background cue 002",
+     "url": "https://github.com/fewmet/leonida-radio/releases/download/stations/Background-music__51119__Country-background-cue-002.opus",
+     "size": 2117840,
+     "release": "stations"
+    },
+    {
+     "name": "Country background cue 003",
+     "url": "https://github.com/fewmet/leonida-radio/releases/download/stations/Background-music__51119__Country-background-cue-003.opus",
+     "size": 1940268,
+     "release": "stations"
+    },
+    {
+     "name": "Country background cue 004",
+     "url": "https://github.com/fewmet/leonida-radio/releases/download/stations/Background-music__51119__Country-background-cue-004.opus",
+     "size": 1817040,
+     "release": "stations"
+    },
+    {
+     "name": "Country background cue 005",
+     "url": "https://github.com/fewmet/leonida-radio/releases/download/stations/Background-music__51119__Country-background-cue-005.opus",
+     "size": 2540358,
+     "release": "stations"
+    },
+    {
+     "name": "Country background cue 006",
+     "url": "https://github.com/fewmet/leonida-radio/releases/download/stations/Background-music__51119__Country-background-cue-006.opus",
+     "size": 2506812,
+     "release": "stations"
+    },
+    {
+     "name": "Country background cue 007",
+     "url": "https://github.com/fewmet/leonida-radio/releases/download/stations/Background-music__51119__Country-background-cue-007.opus",
+     "size": 1486450,
+     "release": "stations"
+    },
+    {
+     "name": "Country background cue 008",
+     "url": "https://github.com/fewmet/leonida-radio/releases/download/stations/Background-music__51119__Country-background-cue-008.opus",
+     "size": 1147783,
+     "release": "stations"
+    },
+    {
+     "name": "Country background cue 009",
+     "url": "https://github.com/fewmet/leonida-radio/releases/download/stations/Background-music__51119__Country-background-cue-009.opus",
+     "size": 2166364,
+     "release": "stations"
+    },
+    {
+     "name": "General background cue 001",
+     "url": "https://github.com/fewmet/leonida-radio/releases/download/stations/Background-music__51119__General-background-cue-001.opus",
+     "size": 2985470,
+     "release": "stations"
+    },
+    {
+     "name": "General background cue 002",
+     "url": "https://github.com/fewmet/leonida-radio/releases/download/stations/Background-music__51119__General-background-cue-002.opus",
+     "size": 3059093,
+     "release": "stations"
+    },
+    {
+     "name": "General background cue 003",
+     "url": "https://github.com/fewmet/leonida-radio/releases/download/stations/Background-music__51119__General-background-cue-003.opus",
+     "size": 3509683,
+     "release": "stations"
+    },
+    {
+     "name": "General background cue 004",
+     "url": "https://github.com/fewmet/leonida-radio/releases/download/stations/Background-music__51119__General-background-cue-004.opus",
+     "size": 3443565,
+     "release": "stations"
+    },
+    {
+     "name": "General background cue 005",
+     "url": "https://github.com/fewmet/leonida-radio/releases/download/stations/Background-music__51119__General-background-cue-005.opus",
+     "size": 3838392,
+     "release": "stations"
+    },
+    {
+     "name": "Latin Classic background cue 001",
+     "url": "https://github.com/fewmet/leonida-radio/releases/download/stations/Background-music__51119__Latin-Classic-background-cue-001.opus",
+     "size": 968406,
+     "release": "stations"
+    },
+    {
+     "name": "Latin Classic background cue 002",
+     "url": "https://github.com/fewmet/leonida-radio/releases/download/stations/Background-music__51119__Latin-Classic-background-cue-002.opus",
+     "size": 1990259,
+     "release": "stations"
+    },
+    {
+     "name": "Latin Classic background cue 003",
+     "url": "https://github.com/fewmet/leonida-radio/releases/download/stations/Background-music__51119__Latin-Classic-background-cue-003.opus",
+     "size": 2902975,
+     "release": "stations"
+    },
+    {
+     "name": "Latin Classic background cue 004",
+     "url": "https://github.com/fewmet/leonida-radio/releases/download/stations/Background-music__51119__Latin-Classic-background-cue-004.opus",
+     "size": 1009025,
+     "release": "stations"
+    },
+    {
+     "name": "Latin Classic background cue 005",
+     "url": "https://github.com/fewmet/leonida-radio/releases/download/stations/Background-music__51119__Latin-Classic-background-cue-005.opus",
+     "size": 3190701,
+     "release": "stations"
+    },
+    {
+     "name": "Latin Classic background cue 006",
+     "url": "https://github.com/fewmet/leonida-radio/releases/download/stations/Background-music__51119__Latin-Classic-background-cue-006.opus",
+     "size": 1019646,
+     "release": "stations"
+    },
+    {
+     "name": "Latin Classic background cue 007",
+     "url": "https://github.com/fewmet/leonida-radio/releases/download/stations/Background-music__51119__Latin-Classic-background-cue-007.opus",
+     "size": 1869237,
+     "release": "stations"
+    },
+    {
+     "name": "Latin Classic background cue 008",
+     "url": "https://github.com/fewmet/leonida-radio/releases/download/stations/Background-music__51119__Latin-Classic-background-cue-008.opus",
+     "size": 2454384,
+     "release": "stations"
+    },
+    {
+     "name": "Latin Modern background cue 001",
+     "url": "https://github.com/fewmet/leonida-radio/releases/download/stations/Background-music__51119__Latin-Modern-background-cue-001.opus",
+     "size": 1007669,
+     "release": "stations"
+    },
+    {
+     "name": "Latin Modern background cue 002",
+     "url": "https://github.com/fewmet/leonida-radio/releases/download/stations/Background-music__51119__Latin-Modern-background-cue-002.opus",
+     "size": 2625274,
+     "release": "stations"
+    },
+    {
+     "name": "Latin Modern background cue 003",
+     "url": "https://github.com/fewmet/leonida-radio/releases/download/stations/Background-music__51119__Latin-Modern-background-cue-003.opus",
+     "size": 2393378,
+     "release": "stations"
+    },
+    {
+     "name": "Latin Modern background cue 004",
+     "url": "https://github.com/fewmet/leonida-radio/releases/download/stations/Background-music__51119__Latin-Modern-background-cue-004.opus",
+     "size": 3095855,
+     "release": "stations"
+    },
+    {
+     "name": "Latin Modern background cue 005",
+     "url": "https://github.com/fewmet/leonida-radio/releases/download/stations/Background-music__51119__Latin-Modern-background-cue-005.opus",
+     "size": 1869237,
+     "release": "stations"
+    },
+    {
+     "name": "Soft Rock background cue 001",
+     "url": "https://github.com/fewmet/leonida-radio/releases/download/stations/Background-music__51119__Soft-Rock-background-cue-001.opus",
+     "size": 2497546,
+     "release": "stations"
+    },
+    {
+     "name": "Soft Rock background cue 002",
+     "url": "https://github.com/fewmet/leonida-radio/releases/download/stations/Background-music__51119__Soft-Rock-background-cue-002.opus",
+     "size": 1886652,
+     "release": "stations"
+    },
+    {
+     "name": "Soft Rock background cue 003",
+     "url": "https://github.com/fewmet/leonida-radio/releases/download/stations/Background-music__51119__Soft-Rock-background-cue-003.opus",
+     "size": 2166634,
+     "release": "stations"
+    },
+    {
+     "name": "Soft Rock background cue 004",
+     "url": "https://github.com/fewmet/leonida-radio/releases/download/stations/Background-music__51119__Soft-Rock-background-cue-004.opus",
+     "size": 3293592,
+     "release": "stations"
+    },
+    {
+     "name": "Soft Rock background cue 005",
+     "url": "https://github.com/fewmet/leonida-radio/releases/download/stations/Background-music__51119__Soft-Rock-background-cue-005.opus",
+     "size": 2213083,
+     "release": "stations"
+    },
+    {
+     "name": "Soft Rock background cue 006",
+     "url": "https://github.com/fewmet/leonida-radio/releases/download/stations/Background-music__51119__Soft-Rock-background-cue-006.opus",
+     "size": 1998575,
+     "release": "stations"
+    },
+    {
+     "name": "Soft Rock background cue 007",
+     "url": "https://github.com/fewmet/leonida-radio/releases/download/stations/Background-music__51119__Soft-Rock-background-cue-007.opus",
+     "size": 2195346,
+     "release": "stations"
+    }
+   ]
+  },
+  {
+   "name": "DJ mixes",
+   "cat": "music",
+   "tracks": [
+    {
+     "name": "Club Joh Bodega - Continuous mix, file 001",
+     "url": "https://github.com/fewmet/leonida-radio/releases/download/stations/DJ-mixes__51119__Club-Joh-Bodega---Continuous-mix-file-001.opus",
+     "size": 96792342,
+     "release": "stations"
+    },
+    {
+     "name": "Haitian Mixtape - Continuous mix, file 001",
+     "url": "https://github.com/fewmet/leonida-radio/releases/download/stations/DJ-mixes__51119__Haitian-Mixtape---Continuous-mix-file-001.opus",
+     "size": 38479669,
+     "release": "stations"
+    },
+    {
+     "name": "5LAN FT. TONYMIX - Kanpe Devan'm",
+     "url": "https://github.com/fewmet/leonida-radio/releases/download/stations/DJ-mixes__51119__5LAN-FT.-TONYMIX---Kanpe-Devan-m.opus",
+     "size": 1806567,
+     "release": "stations"
+    },
+    {
+     "name": "ALAN CAVÉ - Chokola",
+     "url": "https://github.com/fewmet/leonida-radio/releases/download/stations/DJ-mixes__51119__ALAN-CAV---Chokola.opus",
+     "size": 1370805,
+     "release": "stations"
+    },
+    {
+     "name": "BARIKAD CREW - Ou Paka Gangster",
+     "url": "https://github.com/fewmet/leonida-radio/releases/download/stations/DJ-mixes__51119__BARIKAD-CREW---Ou-Paka-Gangster.opus",
+     "size": 1263427,
+     "release": "stations"
+    },
+    {
+     "name": "Billy Blue - Fresh From Head To Toe",
+     "url": "https://github.com/fewmet/leonida-radio/releases/download/stations/DJ-mixes__51119__Billy-Blue---Fresh-From-Head-To-Toe.opus",
+     "size": 1568556,
+     "release": "stations"
+    },
+    {
+     "name": "BLACK DADA - Imma Zoe",
+     "url": "https://github.com/fewmet/leonida-radio/releases/download/stations/DJ-mixes__51119__BLACK-DADA---Imma-Zoe.opus",
+     "size": 1762388,
+     "release": "stations"
+    },
+    {
+     "name": "CARIMI - Are You Ready",
+     "url": "https://github.com/fewmet/leonida-radio/releases/download/stations/DJ-mixes__51119__CARIMI---Are-You-Ready.opus",
+     "size": 2108784,
+     "release": "stations"
+    },
+    {
+     "name": "DJ PLATNUM-D - Ou Paka Fè Sa",
+     "url": "https://github.com/fewmet/leonida-radio/releases/download/stations/DJ-mixes__51119__DJ-PLATNUM-D---Ou-Paka-F-Sa.opus",
+     "size": 2702270,
+     "release": "stations"
+    },
+    {
+     "name": "DJAKOUT #1 - La Familia",
+     "url": "https://github.com/fewmet/leonida-radio/releases/download/stations/DJ-mixes__51119__DJAKOUT-1---La-Familia.opus",
+     "size": 1511443,
+     "release": "stations"
+    },
+    {
+     "name": "EMELINE MICHEL - Flanm",
+     "url": "https://github.com/fewmet/leonida-radio/releases/download/stations/DJ-mixes__51119__EMELINE-MICHEL---Flanm.opus",
+     "size": 1789465,
+     "release": "stations"
+    },
+    {
+     "name": "JOHN WICKS FT. KODAK BLACK - Haiti",
+     "url": "https://github.com/fewmet/leonida-radio/releases/download/stations/DJ-mixes__51119__JOHN-WICKS-FT.-KODAK-BLACK---Haiti.opus",
+     "size": 1435005,
+     "release": "stations"
+    },
+    {
+     "name": "KING POSSE - Koul Non",
+     "url": "https://github.com/fewmet/leonida-radio/releases/download/stations/DJ-mixes__51119__KING-POSSE---Koul-Non.opus",
+     "size": 2280707,
+     "release": "stations"
+    },
+    {
+     "name": "KODAK BLACK & MICHAËL BRUN - Tèt Kale Bobis",
+     "url": "https://github.com/fewmet/leonida-radio/releases/download/stations/DJ-mixes__51119__KODAK-BLACK-MICHA-L-BRUN---T-t-Kale-Bobis.opus",
+     "size": 2725819,
+     "release": "stations"
+    },
+    {
+     "name": "KODAK BLACK - 300 Blackout",
+     "url": "https://github.com/fewmet/leonida-radio/releases/download/stations/DJ-mixes__51119__KODAK-BLACK---300-Blackout.opus",
+     "size": 1718199,
+     "release": "stations"
+    },
+    {
+     "name": "KODAK BLACK - Haitian Scarface",
+     "url": "https://github.com/fewmet/leonida-radio/releases/download/stations/DJ-mixes__51119__KODAK-BLACK---Haitian-Scarface.opus",
+     "size": 1576602,
+     "release": "stations"
+    },
+    {
+     "name": "MICHAËL BRUN FT. J BALVIN, SAINT JHN, CHARLY BLACK & J PERRY - Jessica",
+     "url": "https://github.com/fewmet/leonida-radio/releases/download/stations/DJ-mixes__51119__MICHA-L-BRUN-FT.-J-BALVIN-SAINT-JHN-CHARLY-BLACK-J-PERRY---Jessica.opus",
+     "size": 1536338,
+     "release": "stations"
+    },
+    {
+     "name": "NAÏKA - 6 45",
+     "url": "https://github.com/fewmet/leonida-radio/releases/download/stations/DJ-mixes__51119__NA-KA---6-45.opus",
+     "size": 1532712,
+     "release": "stations"
+    },
+    {
+     "name": "R DYDY - Magic Gouyad #6",
+     "url": "https://github.com/fewmet/leonida-radio/releases/download/stations/DJ-mixes__51119__R-DYDY---Magic-Gouyad-6.opus",
+     "size": 1058277,
+     "release": "stations"
+    },
+    {
+     "name": "ROODY ROODBOY - Tranble",
+     "url": "https://github.com/fewmet/leonida-radio/releases/download/stations/DJ-mixes__51119__ROODY-ROODBOY---Tranble.opus",
+     "size": 1068286,
+     "release": "stations"
+    },
+    {
+     "name": "T-VICE - Tu Me Touches",
+     "url": "https://github.com/fewmet/leonida-radio/releases/download/stations/DJ-mixes__51119__T-VICE---Tu-Me-Touches.opus",
+     "size": 1826898,
+     "release": "stations"
+    },
+    {
+     "name": "TOP ADLERMAN - Ville",
+     "url": "https://github.com/fewmet/leonida-radio/releases/download/stations/DJ-mixes__51119__TOP-ADLERMAN---Ville.opus",
+     "size": 1846565,
+     "release": "stations"
+    },
+    {
+     "name": "WYCLEF JEAN FT. MS. LAURYN HILL, CELIA CRUZ & JENI FUJITA - Guantanamera",
+     "url": "https://github.com/fewmet/leonida-radio/releases/download/stations/DJ-mixes__51119__WYCLEF-JEAN-FT.-MS.-LAURYN-HILL-CELIA-CRUZ-JENI-FUJITA---Guantanamera.opus",
+     "size": 1885633,
+     "release": "stations"
+    },
+    {
+     "name": "ZENGLEN - Child Support",
+     "url": "https://github.com/fewmet/leonida-radio/releases/download/stations/DJ-mixes__51119__ZENGLEN---Child-Support.opus",
+     "size": 2153947,
+     "release": "stations"
+    },
+    {
+     "name": "ADRIAN SHERWOOD - Dub Inspector",
+     "url": "https://github.com/fewmet/leonida-radio/releases/download/stations/DJ-mixes__51119__ADRIAN-SHERWOOD---Dub-Inspector.opus",
+     "size": 2365855,
+     "release": "stations"
+    },
+    {
+     "name": "AUGUSTUS PABLO - Ras Menilik Congo (Harp)",
+     "url": "https://github.com/fewmet/leonida-radio/releases/download/stations/DJ-mixes__51119__AUGUSTUS-PABLO---Ras-Menilik-Congo-Harp-.opus",
+     "size": 2431016,
+     "release": "stations"
+    },
+    {
+     "name": "CARROLL THOMPSON - I'm So Sorry",
+     "url": "https://github.com/fewmet/leonida-radio/releases/download/stations/DJ-mixes__51119__CARROLL-THOMPSON---I-m-So-Sorry.opus",
+     "size": 4088224,
+     "release": "stations"
+    },
+    {
+     "name": "CREATION REBEL - Frontline Dub",
+     "url": "https://github.com/fewmet/leonida-radio/releases/download/stations/DJ-mixes__51119__CREATION-REBEL---Frontline-Dub.opus",
+     "size": 2907410,
+     "release": "stations"
+    },
+    {
+     "name": "FREDDIE MCGREGOR - BIG SHIP",
+     "url": "https://github.com/fewmet/leonida-radio/releases/download/stations/DJ-mixes__51119__FREDDIE-MCGREGOR---BIG-SHIP.opus",
+     "size": 3010286,
+     "release": "stations"
+    },
+    {
+     "name": "GREGORY ISAACS - Mr. Cop",
+     "url": "https://github.com/fewmet/leonida-radio/releases/download/stations/DJ-mixes__51119__GREGORY-ISAACS---Mr.-Cop.opus",
+     "size": 2908047,
+     "release": "stations"
+    },
+    {
+     "name": "HORACE ANDY - Skylarking",
+     "url": "https://github.com/fewmet/leonida-radio/releases/download/stations/DJ-mixes__51119__HORACE-ANDY---Skylarking.opus",
+     "size": 2823227,
+     "release": "stations"
+    },
+    {
+     "name": "JANET KAY - Silly Games",
+     "url": "https://github.com/fewmet/leonida-radio/releases/download/stations/DJ-mixes__51119__JANET-KAY---Silly-Games.opus",
+     "size": 3681498,
+     "release": "stations"
+    },
+    {
+     "name": "JENNIFER LARA - I Am In Love",
+     "url": "https://github.com/fewmet/leonida-radio/releases/download/stations/DJ-mixes__51119__JENNIFER-LARA---I-Am-In-Love.opus",
+     "size": 2822238,
+     "release": "stations"
+    },
+    {
+     "name": "KEN BOOTHE - Everything I Own",
+     "url": "https://github.com/fewmet/leonida-radio/releases/download/stations/DJ-mixes__51119__KEN-BOOTHE---Everything-I-Own.opus",
+     "size": 2737417,
+     "release": "stations"
+    },
+    {
+     "name": "KING JAMMY - Under Me Sleng Teng Version",
+     "url": "https://github.com/fewmet/leonida-radio/releases/download/stations/DJ-mixes__51119__KING-JAMMY---Under-Me-Sleng-Teng-Version.opus",
+     "size": 2967071,
+     "release": "stations"
+    },
+    {
+     "name": "LEE SCRATCH PERRY & THE UPSETTERS - Black Panta",
+     "url": "https://github.com/fewmet/leonida-radio/releases/download/stations/DJ-mixes__51119__LEE-SCRATCH-PERRY-THE-UPSETTERS---Black-Panta.opus",
+     "size": 3244486,
+     "release": "stations"
+    },
+    {
+     "name": "LOUISA MARK - Caught You In A Lie",
+     "url": "https://github.com/fewmet/leonida-radio/releases/download/stations/DJ-mixes__51119__LOUISA-MARK---Caught-You-In-A-Lie.opus",
+     "size": 3142851,
+     "release": "stations"
+    },
+    {
+     "name": "SUSAN CADOGAN - Hurt So Good",
+     "url": "https://github.com/fewmet/leonida-radio/releases/download/stations/DJ-mixes__51119__SUSAN-CADOGAN---Hurt-So-Good.opus",
+     "size": 2868687,
+     "release": "stations"
+    },
+    {
+     "name": "THE AGGROVATORS, LINVAL THOMPSON, BUNNY LEE & PRINCE FATTY - Jah Jah Dub The Conqueror",
+     "url": "https://github.com/fewmet/leonida-radio/releases/download/stations/DJ-mixes__51119__THE-AGGROVATORS-LINVAL-THOMPSON-BUNNY-LEE-PRINCE-FATTY---Jah-Jah-Dub-The-Conqueror.opus",
+     "size": 2670390,
+     "release": "stations"
+    },
+    {
+     "name": "THE REVOLUTIONARIES - Ragnampaiza Version",
+     "url": "https://github.com/fewmet/leonida-radio/releases/download/stations/DJ-mixes__51119__THE-REVOLUTIONARIES---Ragnampaiza-Version.opus",
+     "size": 2329746,
+     "release": "stations"
+    },
+    {
+     "name": "Radio On U - Continuous mix, file 001",
+     "url": "https://github.com/fewmet/leonida-radio/releases/download/stations/DJ-mixes__51119__Radio-On-U---Continuous-mix-file-001.opus",
+     "size": 48458081,
+     "release": "stations"
+    },
+    {
+     "name": "ADANA TWINS FT. GLOWAL - My Computer",
+     "url": "https://github.com/fewmet/leonida-radio/releases/download/stations/DJ-mixes__51119__ADANA-TWINS-FT.-GLOWAL---My-Computer.opus",
+     "size": 4093057,
+     "release": "stations"
+    },
+    {
+     "name": "ARGOMAN - Chimicalissimo",
+     "url": "https://github.com/fewmet/leonida-radio/releases/download/stations/DJ-mixes__51119__ARGOMAN---Chimicalissimo.opus",
+     "size": 3424432,
+     "release": "stations"
+    },
+    {
+     "name": "BARRY CAN'T SWIM - Return To Bhibo",
+     "url": "https://github.com/fewmet/leonida-radio/releases/download/stations/DJ-mixes__51119__BARRY-CAN-T-SWIM---Return-To-Bhibo.opus",
+     "size": 4116616,
+     "release": "stations"
+    },
+    {
+     "name": "BOB MOSES - Nothing But You (DJ Tennis Remix)",
+     "url": "https://github.com/fewmet/leonida-radio/releases/download/stations/DJ-mixes__51119__BOB-MOSES---Nothing-But-You-DJ-Tennis-Remix-.opus",
+     "size": 2599400,
+     "release": "stations"
+    },
+    {
+     "name": "CAJMERE FT. DAJAE - Brighter Days (Marco Lys Remix)",
+     "url": "https://github.com/fewmet/leonida-radio/releases/download/stations/DJ-mixes__51119__CAJMERE-FT.-DAJAE---Brighter-Days-Marco-Lys-Remix-.opus",
+     "size": 2633593,
+     "release": "stations"
+    },
+    {
+     "name": "DAPHNI - Ye Ye",
+     "url": "https://github.com/fewmet/leonida-radio/releases/download/stations/DJ-mixes__51119__DAPHNI---Ye-Ye.opus",
+     "size": 1802680,
+     "release": "stations"
+    },
+    {
+     "name": "DJ KOZE - XTC",
+     "url": "https://github.com/fewmet/leonida-radio/releases/download/stations/DJ-mixes__51119__DJ-KOZE---XTC.opus",
+     "size": 4374304,
+     "release": "stations"
+    },
+    {
+     "name": "DOM DOLLA & SOLOMUN - Damn",
+     "url": "https://github.com/fewmet/leonida-radio/releases/download/stations/DJ-mixes__51119__DOM-DOLLA-SOLOMUN---Damn.opus",
+     "size": 5254192,
+     "release": "stations"
+    },
+    {
+     "name": "FOUR TET - Baby (Tony Romera Remix)",
+     "url": "https://github.com/fewmet/leonida-radio/releases/download/stations/DJ-mixes__51119__FOUR-TET---Baby-Tony-Romera-Remix-.opus",
+     "size": 3647324,
+     "release": "stations"
+    },
+    {
+     "name": "JADEN THOMPSON & RAMPA FT. NAFE SMALLZ - Personal",
+     "url": "https://github.com/fewmet/leonida-radio/releases/download/stations/DJ-mixes__51119__JADEN-THOMPSON-RAMPA-FT.-NAFE-SMALLZ---Personal.opus",
+     "size": 3348008,
+     "release": "stations"
+    },
+    {
+     "name": "JIMI JULES & BLACK COFFEE - Trippy Yeah",
+     "url": "https://github.com/fewmet/leonida-radio/releases/download/stations/DJ-mixes__51119__JIMI-JULES-BLACK-COFFEE---Trippy-Yeah.opus",
+     "size": 3864062,
+     "release": "stations"
+    },
+    {
+     "name": "JUNIOR JACK & TUBE & BERGER - E Samba 2018",
+     "url": "https://github.com/fewmet/leonida-radio/releases/download/stations/DJ-mixes__51119__JUNIOR-JACK-TUBE-BERGER---E-Samba-2018.opus",
+     "size": 2161688,
+     "release": "stations"
+    },
+    {
+     "name": "KETTAMA & CHRIS STASSY - Don't Play Around",
+     "url": "https://github.com/fewmet/leonida-radio/releases/download/stations/DJ-mixes__51119__KETTAMA-CHRIS-STASSY---Don-t-Play-Around.opus",
+     "size": 3189630,
+     "release": "stations"
+    },
+    {
+     "name": "LANA DEL REY - West Coast (Solomun Remix)",
+     "url": "https://github.com/fewmet/leonida-radio/releases/download/stations/DJ-mixes__51119__LANA-DEL-REY---West-Coast-Solomun-Remix-.opus",
+     "size": 4913608,
+     "release": "stations"
+    },
+    {
+     "name": "MICHAEL BIBI & KINAHAU FT. AUDIO BULLYS - Different Side",
+     "url": "https://github.com/fewmet/leonida-radio/releases/download/stations/DJ-mixes__51119__MICHAEL-BIBI-KINAHAU-FT.-AUDIO-BULLYS---Different-Side.opus",
+     "size": 4407246,
+     "release": "stations"
+    },
+    {
+     "name": "NOTRE DAME - Yumi",
+     "url": "https://github.com/fewmet/leonida-radio/releases/download/stations/DJ-mixes__51119__NOTRE-DAME---Yumi.opus",
+     "size": 4943584,
+     "release": "stations"
+    },
+    {
+     "name": "PAWSA FT. NATE DOGG - Pick Up The Phone",
+     "url": "https://github.com/fewmet/leonida-radio/releases/download/stations/DJ-mixes__51119__PAWSA-FT.-NATE-DOGG---Pick-Up-The-Phone.opus",
+     "size": 2734851,
+     "release": "stations"
+    },
+    {
+     "name": "PRYDA - Armed",
+     "url": "https://github.com/fewmet/leonida-radio/releases/download/stations/DJ-mixes__51119__PRYDA---Armed.opus",
+     "size": 3388948,
+     "release": "stations"
+    },
+    {
+     "name": "RENATO COHEN - Bismuth",
+     "url": "https://github.com/fewmet/leonida-radio/releases/download/stations/DJ-mixes__51119__RENATO-COHEN---Bismuth.opus",
+     "size": 2741918,
+     "release": "stations"
+    },
+    {
+     "name": "RÓISÍN MURPHY - Simulation (Mano Le Tough Remix)",
+     "url": "https://github.com/fewmet/leonida-radio/releases/download/stations/DJ-mixes__51119__R-IS-N-MURPHY---Simulation-Mano-Le-Tough-Remix-.opus",
+     "size": 3604431,
+     "release": "stations"
+    },
+    {
+     "name": "SG LEWIS & DJ SEINFELD - Simple Times",
+     "url": "https://github.com/fewmet/leonida-radio/releases/download/stations/DJ-mixes__51119__SG-LEWIS-DJ-SEINFELD---Simple-Times.opus",
+     "size": 2427470,
+     "release": "stations"
+    },
+    {
+     "name": "SKREAM & FLETCH - Lost Without You",
+     "url": "https://github.com/fewmet/leonida-radio/releases/download/stations/DJ-mixes__51119__SKREAM-FLETCH---Lost-Without-You.opus",
+     "size": 4470765,
+     "release": "stations"
+    },
+    {
+     "name": "ÂME - Rej",
+     "url": "https://github.com/fewmet/leonida-radio/releases/download/stations/DJ-mixes__51119__ME---Rej.opus",
+     "size": 2785778,
+     "release": "stations"
+    },
+    {
+     "name": "The Vault - Continuous mix, file 001",
+     "url": "https://github.com/fewmet/leonida-radio/releases/download/stations/DJ-mixes__51119__The-Vault---Continuous-mix-file-001.opus",
+     "size": 80863688,
+     "release": "stations"
+    },
+    {
+     "name": "ALEWYA - Maktoub",
+     "url": "https://github.com/fewmet/leonida-radio/releases/download/stations/DJ-mixes__51119__ALEWYA---Maktoub.opus",
+     "size": 2566469,
+     "release": "stations"
+    },
+    {
+     "name": "ATMOS BLAQ 4HERO - Skhaftin Saka Fonque Star Chasers (excerpt)",
+     "url": "https://github.com/fewmet/leonida-radio/releases/download/stations/DJ-mixes__51119__ATMOS-BLAQ-4HERO---Skhaftin-Saka-Fonque-Star-Chasers-excerpt-.opus",
+     "size": 257423,
+     "release": "stations"
+    },
+    {
+     "name": "ATMOS BLAQ 4HERO - Skhaftin Saka Fonque Star Chasers",
+     "url": "https://github.com/fewmet/leonida-radio/releases/download/stations/DJ-mixes__51119__ATMOS-BLAQ-4HERO---Skhaftin-Saka-Fonque-Star-Chasers.opus",
+     "size": 3914710,
+     "release": "stations"
+    },
+    {
+     "name": "BOBBY CALDWELL - What You Won't Do For Love",
+     "url": "https://github.com/fewmet/leonida-radio/releases/download/stations/DJ-mixes__51119__BOBBY-CALDWELL---What-You-Won-t-Do-For-Love.opus",
+     "size": 1483384,
+     "release": "stations"
+    },
+    {
+     "name": "CHAMPION, BAKEY & JAMAKABI - International Man",
+     "url": "https://github.com/fewmet/leonida-radio/releases/download/stations/DJ-mixes__51119__CHAMPION-BAKEY-JAMAKABI---International-Man.opus",
+     "size": 1863995,
+     "release": "stations"
+    },
+    {
+     "name": "CHANGE - Hold Tight",
+     "url": "https://github.com/fewmet/leonida-radio/releases/download/stations/DJ-mixes__51119__CHANGE---Hold-Tight.opus",
+     "size": 3578904,
+     "release": "stations"
+    },
+    {
+     "name": "CHAZ JANKEL - Glad to Know You (Todd Terje Re-Edit)",
+     "url": "https://github.com/fewmet/leonida-radio/releases/download/stations/DJ-mixes__51119__CHAZ-JANKEL---Glad-to-Know-You-Todd-Terje-Re-Edit-.opus",
+     "size": 3227067,
+     "release": "stations"
+    },
+    {
+     "name": "CLOUD ONE - Atmosphere Strut",
+     "url": "https://github.com/fewmet/leonida-radio/releases/download/stations/DJ-mixes__51119__CLOUD-ONE---Atmosphere-Strut.opus",
+     "size": 2973198,
+     "release": "stations"
+    },
+    {
+     "name": "CRISTINA CAMARGO - Moral Tem Hora (Ray Mang Edit)",
+     "url": "https://github.com/fewmet/leonida-radio/releases/download/stations/DJ-mixes__51119__CRISTINA-CAMARGO---Moral-Tem-Hora-Ray-Mang-Edit-.opus",
+     "size": 3134810,
+     "release": "stations"
+    },
+    {
+     "name": "D'ANGELO - KAMIKAZI",
+     "url": "https://github.com/fewmet/leonida-radio/releases/download/stations/DJ-mixes__51119__D-ANGELO---KAMIKAZI.opus",
+     "size": 3288618,
+     "release": "stations"
+    },
+    {
+     "name": "DIGABLE PLANETS - Rebirth of Slick (Cool Like Dat)",
+     "url": "https://github.com/fewmet/leonida-radio/releases/download/stations/DJ-mixes__51119__DIGABLE-PLANETS---Rebirth-of-Slick-Cool-Like-Dat-.opus",
+     "size": 2362647,
+     "release": "stations"
+    },
+    {
+     "name": "DONGURIZU - Yoppa Ratta",
+     "url": "https://github.com/fewmet/leonida-radio/releases/download/stations/DJ-mixes__51119__DONGURIZU---Yoppa-Ratta.opus",
+     "size": 2941582,
+     "release": "stations"
+    },
+    {
+     "name": "ELEMENTS OF LIFE FT. RAHSAAN PATTERSON & CINDY MIZELLE - Love From The Sun (Louie Vega's We Out Here Edit)",
+     "url": "https://github.com/fewmet/leonida-radio/releases/download/stations/DJ-mixes__51119__ELEMENTS-OF-LIFE-FT.-RAHSAAN-PATTERSON-CINDY-MIZELLE---Love-From-The-Sun-Louie-Vega-s-We-Out-Here-Edit-.opus",
+     "size": 3942184,
+     "release": "stations"
+    },
+    {
+     "name": "FACTA FT. WARRIOR QUEEN & KILLA P - SLoPE VIP",
+     "url": "https://github.com/fewmet/leonida-radio/releases/download/stations/DJ-mixes__51119__FACTA-FT.-WARRIOR-QUEEN-KILLA-P---SLoPE-VIP.opus",
+     "size": 3696676,
+     "release": "stations"
+    },
+    {
+     "name": "FEJAO & SAMTHEMAN - Brasil da Capoeira",
+     "url": "https://github.com/fewmet/leonida-radio/releases/download/stations/DJ-mixes__51119__FEJAO-SAMTHEMAN---Brasil-da-Capoeira.opus",
+     "size": 3013189,
+     "release": "stations"
+    },
+    {
+     "name": "FLOATING POINTS - DEL ORO",
+     "url": "https://github.com/fewmet/leonida-radio/releases/download/stations/DJ-mixes__51119__FLOATING-POINTS---DEL-ORO.opus",
+     "size": 3916289,
+     "release": "stations"
+    },
+    {
+     "name": "FOOD COURTS - If There Are Health Food Stores, Then What Is Everything Else",
+     "url": "https://github.com/fewmet/leonida-radio/releases/download/stations/DJ-mixes__51119__FOOD-COURTS---If-There-Are-Health-Food-Stores-Then-What-Is-Everything-Else.opus",
+     "size": 2770679,
+     "release": "stations"
+    },
+    {
+     "name": "GARFIELD FLEMING - Don't Send Me Away",
+     "url": "https://github.com/fewmet/leonida-radio/releases/download/stations/DJ-mixes__51119__GARFIELD-FLEMING---Don-t-Send-Me-Away.opus",
+     "size": 3987598,
+     "release": "stations"
+    },
+    {
+     "name": "GILLES PETERSON'S HAVANA CULTURA BAND FT. DANAY & CARINA - Think Twice (4hero Remix)",
+     "url": "https://github.com/fewmet/leonida-radio/releases/download/stations/DJ-mixes__51119__GILLES-PETERSON-S-HAVANA-CULTURA-BAND-FT.-DANAY-CARINA---Think-Twice-4hero-Remix-.opus",
+     "size": 3022601,
+     "release": "stations"
+    },
+    {
+     "name": "IZCO FT. REEK0 & S.I - Japan Greatly",
+     "url": "https://github.com/fewmet/leonida-radio/releases/download/stations/DJ-mixes__51119__IZCO-FT.-REEK0-S.I---Japan-Greatly.opus",
+     "size": 2998348,
+     "release": "stations"
+    },
+    {
+     "name": "JAMIROQUAI - Smile",
+     "url": "https://github.com/fewmet/leonida-radio/releases/download/stations/DJ-mixes__51119__JAMIROQUAI---Smile.opus",
+     "size": 4990995,
+     "release": "stations"
+    },
+    {
+     "name": "JAN HAMMER GROUP - Don't You Know",
+     "url": "https://github.com/fewmet/leonida-radio/releases/download/stations/DJ-mixes__51119__JAN-HAMMER-GROUP---Don-t-You-Know.opus",
+     "size": 2451638,
+     "release": "stations"
+    },
+    {
+     "name": "JAZZTRONIK - SAMURAI (SAMBA HOUSE REMIX)",
+     "url": "https://github.com/fewmet/leonida-radio/releases/download/stations/DJ-mixes__51119__JAZZTRONIK---SAMURAI-SAMBA-HOUSE-REMIX-.opus",
+     "size": 3103836,
+     "release": "stations"
+    },
+    {
+     "name": "JESSE JOHNSON & DĀM FUNK - Stone Kold Krazy Luuv",
+     "url": "https://github.com/fewmet/leonida-radio/releases/download/stations/DJ-mixes__51119__JESSE-JOHNSON-D-M-FUNK---Stone-Kold-Krazy-Luuv.opus",
+     "size": 2732602,
+     "release": "stations"
+    },
+    {
+     "name": "KASSA OVERALL - REBIRTH OF SLICK (COOL LIKE DAT)",
+     "url": "https://github.com/fewmet/leonida-radio/releases/download/stations/DJ-mixes__51119__KASSA-OVERALL---REBIRTH-OF-SLICK-COOL-LIKE-DAT-.opus",
+     "size": 2094282,
+     "release": "stations"
+    },
+    {
+     "name": "LITTLE SIMZ FT. OBONGJAYAR - Lion",
+     "url": "https://github.com/fewmet/leonida-radio/releases/download/stations/DJ-mixes__51119__LITTLE-SIMZ-FT.-OBONGJAYAR---Lion.opus",
+     "size": 2777425,
+     "release": "stations"
+    },
+    {
+     "name": "LUIS ANTONIO DÍAZ Y SU SOL BANDA - Qué es lo que Haré Para Amarte",
+     "url": "https://github.com/fewmet/leonida-radio/releases/download/stations/DJ-mixes__51119__LUIS-ANTONIO-D-AZ-Y-SU-SOL-BANDA---Qu-es-lo-que-Har-Para-Amarte.opus",
+     "size": 1633731,
+     "release": "stations"
+    },
+    {
+     "name": "MALA & MAGUGU - Militant Don",
+     "url": "https://github.com/fewmet/leonida-radio/releases/download/stations/DJ-mixes__51119__MALA-MAGUGU---Militant-Don.opus",
+     "size": 2224245,
+     "release": "stations"
+    },
+    {
+     "name": "MOSES IDEKA & PHIL - Do It For You",
+     "url": "https://github.com/fewmet/leonida-radio/releases/download/stations/DJ-mixes__51119__MOSES-IDEKA-PHIL---Do-It-For-You.opus",
+     "size": 3046728,
+     "release": "stations"
+    },
+    {
+     "name": "MYSTERY TIIME - Thank You Deeply",
+     "url": "https://github.com/fewmet/leonida-radio/releases/download/stations/DJ-mixes__51119__MYSTERY-TIIME---Thank-You-Deeply.opus",
+     "size": 4787476,
+     "release": "stations"
+    },
+    {
+     "name": "NARASIMHA - Fanga",
+     "url": "https://github.com/fewmet/leonida-radio/releases/download/stations/DJ-mixes__51119__NARASIMHA---Fanga.opus",
+     "size": 2709976,
+     "release": "stations"
+    },
+    {
+     "name": "OMAR APOLLO - NO ME BUSQUES",
+     "url": "https://github.com/fewmet/leonida-radio/releases/download/stations/DJ-mixes__51119__OMAR-APOLLO---NO-ME-BUSQUES.opus",
+     "size": 2069119,
+     "release": "stations"
+    },
+    {
+     "name": "QUEEN YAHNA - Ain't It Time",
+     "url": "https://github.com/fewmet/leonida-radio/releases/download/stations/DJ-mixes__51119__QUEEN-YAHNA---Ain-t-It-Time.opus",
+     "size": 2846757,
+     "release": "stations"
+    },
+    {
+     "name": "ROBERTA FLACK - The First Time Ever I Saw Your Face",
+     "url": "https://github.com/fewmet/leonida-radio/releases/download/stations/DJ-mixes__51119__ROBERTA-FLACK---The-First-Time-Ever-I-Saw-Your-Face.opus",
+     "size": 2056558,
+     "release": "stations"
+    },
+    {
+     "name": "ROY AYERS, THUNDERCAT & OM'MAS KEITH - McDonald's Drug Money",
+     "url": "https://github.com/fewmet/leonida-radio/releases/download/stations/DJ-mixes__51119__ROY-AYERS-THUNDERCAT-OM-MAS-KEITH---McDonald-s-Drug-Money.opus",
+     "size": 3067093,
+     "release": "stations"
+    },
+    {
+     "name": "RUPA - Aaj Shanibar",
+     "url": "https://github.com/fewmet/leonida-radio/releases/download/stations/DJ-mixes__51119__RUPA---Aaj-Shanibar.opus",
+     "size": 2999942,
+     "release": "stations"
+    },
+    {
+     "name": "SRIRAJAH SOUND SYSTEM FT. MOLAM INTENG KEAWBUALA - Si Phan Don Lovers Rock",
+     "url": "https://github.com/fewmet/leonida-radio/releases/download/stations/DJ-mixes__51119__SRIRAJAH-SOUND-SYSTEM-FT.-MOLAM-INTENG-KEAWBUALA---Si-Phan-Don-Lovers-Rock.opus",
+     "size": 3142886,
+     "release": "stations"
+    },
+    {
+     "name": "TEENA MARIE - I'm A Sucker For Your Love",
+     "url": "https://github.com/fewmet/leonida-radio/releases/download/stations/DJ-mixes__51119__TEENA-MARIE---I-m-A-Sucker-For-Your-Love.opus",
+     "size": 3261242,
+     "release": "stations"
+    },
+    {
+     "name": "THE CRUSADERS - Free as the Wind",
+     "url": "https://github.com/fewmet/leonida-radio/releases/download/stations/DJ-mixes__51119__THE-CRUSADERS---Free-as-the-Wind.opus",
+     "size": 2043953,
+     "release": "stations"
+    },
+    {
+     "name": "ZENA - MY LOVE YOUR LOVE",
+     "url": "https://github.com/fewmet/leonida-radio/releases/download/stations/DJ-mixes__51119__ZENA---MY-LOVE-YOUR-LOVE.opus",
+     "size": 3552800,
+     "release": "stations"
+    },
+    {
+     "name": "WWFM - Continuous mix, file 001",
+     "url": "https://github.com/fewmet/leonida-radio/releases/download/stations/DJ-mixes__51119__WWFM---Continuous-mix-file-001.opus",
+     "size": 116627214,
+     "release": "stations"
+    }
+   ]
+  },
+  {
+   "name": "Mission songs",
+   "cat": "music",
+   "tracks": [
+    {
+     "name": "100 gecs - Sensimilla",
+     "url": "https://github.com/fewmet/leonida-radio/releases/download/stations/Mission-songs__51119__100-gecs---Sensimilla.opus",
+     "size": 3643036,
+     "release": "stations"
+    },
+    {
+     "name": "Carly Rae Jepsen - Run Away With Me (Overmono Pegassi Mix) (All 14 Sections)",
+     "url": "https://github.com/fewmet/leonida-radio/releases/download/stations/Mission-songs__51119__Carly-Rae-Jepsen---Run-Away-With-Me-Overmono-Pegassi-Mix-All-14-Sections-.opus",
+     "size": 8428516,
+     "release": "stations"
+    },
+    {
+     "name": "Carly Rae Jepsen - Run Away With Me (Overmono Pegassi Mix) (Listening Edit)",
+     "url": "https://github.com/fewmet/leonida-radio/releases/download/stations/Mission-songs__51119__Carly-Rae-Jepsen---Run-Away-With-Me-Overmono-Pegassi-Mix-Listening-Edit-.opus",
+     "size": 5273192,
+     "release": "stations"
+    },
+    {
+     "name": "Cheese OS 01",
+     "url": "https://github.com/fewmet/leonida-radio/releases/download/stations/Mission-songs__51119__Cheese-OS-01.opus",
+     "size": 390448,
+     "release": "stations"
+    },
+    {
+     "name": "Cheese OS 02",
+     "url": "https://github.com/fewmet/leonida-radio/releases/download/stations/Mission-songs__51119__Cheese-OS-02.opus",
+     "size": 195529,
+     "release": "stations"
+    },
+    {
+     "name": "Cheese OS 03",
+     "url": "https://github.com/fewmet/leonida-radio/releases/download/stations/Mission-songs__51119__Cheese-OS-03.opus",
+     "size": 195529,
+     "release": "stations"
+    },
+    {
+     "name": "Cheese OS 04",
+     "url": "https://github.com/fewmet/leonida-radio/releases/download/stations/Mission-songs__51119__Cheese-OS-04.opus",
+     "size": 195529,
+     "release": "stations"
+    },
+    {
+     "name": "Cheese OS 05",
+     "url": "https://github.com/fewmet/leonida-radio/releases/download/stations/Mission-songs__51119__Cheese-OS-05.opus",
+     "size": 195529,
+     "release": "stations"
+    },
+    {
+     "name": "Cheese OS 06",
+     "url": "https://github.com/fewmet/leonida-radio/releases/download/stations/Mission-songs__51119__Cheese-OS-06.opus",
+     "size": 195529,
+     "release": "stations"
+    },
+    {
+     "name": "Cheese OS 07",
+     "url": "https://github.com/fewmet/leonida-radio/releases/download/stations/Mission-songs__51119__Cheese-OS-07.opus",
+     "size": 390448,
+     "release": "stations"
+    },
+    {
+     "name": "Cheese OS 08",
+     "url": "https://github.com/fewmet/leonida-radio/releases/download/stations/Mission-songs__51119__Cheese-OS-08.opus",
+     "size": 195529,
+     "release": "stations"
+    },
+    {
+     "name": "Cheese OS 09",
+     "url": "https://github.com/fewmet/leonida-radio/releases/download/stations/Mission-songs__51119__Cheese-OS-09.opus",
+     "size": 195529,
+     "release": "stations"
+    },
+    {
+     "name": "Cheese OS 10",
+     "url": "https://github.com/fewmet/leonida-radio/releases/download/stations/Mission-songs__51119__Cheese-OS-10.opus",
+     "size": 195529,
+     "release": "stations"
+    },
+    {
+     "name": "Cheese OS 11",
+     "url": "https://github.com/fewmet/leonida-radio/releases/download/stations/Mission-songs__51119__Cheese-OS-11.opus",
+     "size": 195529,
+     "release": "stations"
+    },
+    {
+     "name": "Race 01",
+     "url": "https://github.com/fewmet/leonida-radio/releases/download/stations/Mission-songs__51119__Race-01.opus",
+     "size": 195529,
+     "release": "stations"
+    },
+    {
+     "name": "Race 02",
+     "url": "https://github.com/fewmet/leonida-radio/releases/download/stations/Mission-songs__51119__Race-02.opus",
+     "size": 195529,
+     "release": "stations"
+    },
+    {
+     "name": "Race 03",
+     "url": "https://github.com/fewmet/leonida-radio/releases/download/stations/Mission-songs__51119__Race-03.opus",
+     "size": 188272,
+     "release": "stations"
+    },
+    {
+     "name": "Cutscene skip",
+     "url": "https://github.com/fewmet/leonida-radio/releases/download/stations/Mission-songs__51119__Cutscene-skip.opus",
+     "size": 1171510,
+     "release": "stations"
+    },
+    {
+     "name": "Ride ending",
+     "url": "https://github.com/fewmet/leonida-radio/releases/download/stations/Mission-songs__51119__Ride-ending.opus",
+     "size": 94662,
+     "release": "stations"
+    },
+    {
+     "name": "Ride start",
+     "url": "https://github.com/fewmet/leonida-radio/releases/download/stations/Mission-songs__51119__Ride-start.opus",
+     "size": 1300742,
+     "release": "stations"
+    },
+    {
+     "name": "Ride switch",
+     "url": "https://github.com/fewmet/leonida-radio/releases/download/stations/Mission-songs__51119__Ride-switch.opus",
+     "size": 266886,
+     "release": "stations"
+    },
+    {
+     "name": "Switch restart",
+     "url": "https://github.com/fewmet/leonida-radio/releases/download/stations/Mission-songs__51119__Switch-restart.opus",
+     "size": 180772,
+     "release": "stations"
+    },
+    {
+     "name": "Cutscene skip",
+     "url": "https://github.com/fewmet/leonida-radio/releases/download/stations/Mission-songs__51119__Cutscene-skip-2.opus",
+     "size": 2323060,
+     "release": "stations"
+    },
+    {
+     "name": "Ride ending",
+     "url": "https://github.com/fewmet/leonida-radio/releases/download/stations/Mission-songs__51119__Ride-ending-2.opus",
+     "size": 172668,
+     "release": "stations"
+    },
+    {
+     "name": "Ride start",
+     "url": "https://github.com/fewmet/leonida-radio/releases/download/stations/Mission-songs__51119__Ride-start-2.opus",
+     "size": 2581092,
+     "release": "stations"
+    },
+    {
+     "name": "Ride switch",
+     "url": "https://github.com/fewmet/leonida-radio/releases/download/stations/Mission-songs__51119__Ride-switch-2.opus",
+     "size": 516836,
+     "release": "stations"
+    },
+    {
+     "name": "Switch restart",
+     "url": "https://github.com/fewmet/leonida-radio/releases/download/stations/Mission-songs__51119__Switch-restart-2.opus",
+     "size": 344913,
+     "release": "stations"
+    },
+    {
+     "name": "Travis Scott - Burn This Shit Down",
+     "url": "https://github.com/fewmet/leonida-radio/releases/download/stations/Mission-songs__51119__Travis-Scott---Burn-This-Shit-Down.opus",
+     "size": 7017577,
+     "release": "stations"
+    }
+   ]
+  },
+  {
+   "name": "Real Dimez - FTH (studio sessions)",
+   "cat": "music",
+   "tracks": [
+    {
+     "name": "Real Dimez - FTH - Mission vocal take 01",
+     "url": "https://github.com/fewmet/leonida-radio/releases/download/stations/Real-Dimez---FTH-studio-sessions__51119__Real-Dimez---FTH---Mission-vocal-take-01.opus",
+     "size": 1319011,
+     "release": "stations"
+    },
+    {
+     "name": "Real Dimez - FTH - Mission vocal take 02",
+     "url": "https://github.com/fewmet/leonida-radio/releases/download/stations/Real-Dimez---FTH-studio-sessions__51119__Real-Dimez---FTH---Mission-vocal-take-02.opus",
+     "size": 1319965,
+     "release": "stations"
+    },
+    {
+     "name": "Real Dimez - FTH - Studio section 01",
+     "url": "https://github.com/fewmet/leonida-radio/releases/download/stations/Real-Dimez---FTH-studio-sessions__51119__Real-Dimez---FTH---Studio-section-01.opus",
+     "size": 472977,
+     "release": "stations"
+    },
+    {
+     "name": "Real Dimez - FTH - Studio section 02",
+     "url": "https://github.com/fewmet/leonida-radio/releases/download/stations/Real-Dimez---FTH-studio-sessions__51119__Real-Dimez---FTH---Studio-section-02.opus",
+     "size": 252673,
+     "release": "stations"
+    },
+    {
+     "name": "Real Dimez - FTH - Studio section 03",
+     "url": "https://github.com/fewmet/leonida-radio/releases/download/stations/Real-Dimez---FTH-studio-sessions__51119__Real-Dimez---FTH---Studio-section-03.opus",
+     "size": 410079,
+     "release": "stations"
+    },
+    {
+     "name": "Real Dimez - FTH - Studio section 04",
+     "url": "https://github.com/fewmet/leonida-radio/releases/download/stations/Real-Dimez---FTH-studio-sessions__51119__Real-Dimez---FTH---Studio-section-04.opus",
+     "size": 95267,
+     "release": "stations"
+    },
+    {
+     "name": "Real Dimez - FTH - Studio section 05",
+     "url": "https://github.com/fewmet/leonida-radio/releases/download/stations/Real-Dimez---FTH-studio-sessions__51119__Real-Dimez---FTH---Studio-section-05.opus",
+     "size": 189775,
+     "release": "stations"
+    },
+    {
+     "name": "Real Dimez - FTH - Studio section 06",
+     "url": "https://github.com/fewmet/leonida-radio/releases/download/stations/Real-Dimez---FTH-studio-sessions__51119__Real-Dimez---FTH---Studio-section-06.opus",
+     "size": 252673,
+     "release": "stations"
+    },
+    {
+     "name": "Real Dimez - FTH - Studio section 07",
+     "url": "https://github.com/fewmet/leonida-radio/releases/download/stations/Real-Dimez---FTH-studio-sessions__51119__Real-Dimez---FTH---Studio-section-07.opus",
+     "size": 504265,
+     "release": "stations"
+    },
+    {
+     "name": "Real Dimez - FTH - Studio section 08",
+     "url": "https://github.com/fewmet/leonida-radio/releases/download/stations/Real-Dimez---FTH-studio-sessions__51119__Real-Dimez---FTH---Studio-section-08.opus",
+     "size": 693254,
+     "release": "stations"
+    },
+    {
+     "name": "Real Dimez - FTH - Studio section 09",
+     "url": "https://github.com/fewmet/leonida-radio/releases/download/stations/Real-Dimez---FTH-studio-sessions__51119__Real-Dimez---FTH---Studio-section-09.opus",
+     "size": 252673,
+     "release": "stations"
+    },
+    {
+     "name": "Real Dimez - FTH - Studio section 10",
+     "url": "https://github.com/fewmet/leonida-radio/releases/download/stations/Real-Dimez---FTH-studio-sessions__51119__Real-Dimez---FTH---Studio-section-10.opus",
+     "size": 126877,
+     "release": "stations"
+    },
+    {
+     "name": "Real Dimez - FTH - Studio section 11",
+     "url": "https://github.com/fewmet/leonida-radio/releases/download/stations/Real-Dimez---FTH-studio-sessions__51119__Real-Dimez---FTH---Studio-section-11.opus",
+     "size": 63979,
+     "release": "stations"
+    }
+   ]
+  },
+  {
+   "name": "Venue music",
+   "cat": "music",
+   "tracks": [
+    {
+     "name": "Bear collector cue 001",
+     "url": "https://github.com/fewmet/leonida-radio/releases/download/stations/Venue-music__51119__Bear-collector-cue-001.opus",
+     "size": 799059,
+     "release": "stations"
+    },
+    {
+     "name": "Cellerica cue 001",
+     "url": "https://github.com/fewmet/leonida-radio/releases/download/stations/Venue-music__51119__Cellerica-cue-001.opus",
+     "size": 3871588,
+     "release": "stations"
+    },
+    {
+     "name": "A$AP Rocky ft. Tokischa - FLACKITO JODYE",
+     "url": "https://github.com/fewmet/leonida-radio/releases/download/stations/Venue-music__51119__A-AP-Rocky-ft.-Tokischa---FLACKITO-JODYE.opus",
+     "size": 2206151,
+     "release": "stations"
+    },
+    {
+     "name": "Bodega Flee ft. Chucky73 & DGLO73 - Dale",
+     "url": "https://github.com/fewmet/leonida-radio/releases/download/stations/Venue-music__51119__Bodega-Flee-ft.-Chucky73-DGLO73---Dale.opus",
+     "size": 2372195,
+     "release": "stations"
+    },
+    {
+     "name": "Liro 100 - Bitcoin",
+     "url": "https://github.com/fewmet/leonida-radio/releases/download/stations/Venue-music__51119__Liro-100---Bitcoin.opus",
+     "size": 1616277,
+     "release": "stations"
+    },
+    {
+     "name": "Lomiiel - PA QUE LO BAILES (BAILALO ROCKY)",
+     "url": "https://github.com/fewmet/leonida-radio/releases/download/stations/Venue-music__51119__Lomiiel---PA-QUE-LO-BAILES-BAILALO-ROCKY-.opus",
+     "size": 1805274,
+     "release": "stations"
+    },
+    {
+     "name": "Moreno ITF - ROBOCOP",
+     "url": "https://github.com/fewmet/leonida-radio/releases/download/stations/Venue-music__51119__Moreno-ITF---ROBOCOP.opus",
+     "size": 1394097,
+     "release": "stations"
+    },
+    {
+     "name": "Exotica",
+     "url": "https://github.com/fewmet/leonida-radio/releases/download/stations/Venue-music__51119__Exotica.opus",
+     "size": 2887519,
+     "release": "stations"
+    },
+    {
+     "name": "Fortune teller cue 001",
+     "url": "https://github.com/fewmet/leonida-radio/releases/download/stations/Venue-music__51119__Fortune-teller-cue-001.opus",
+     "size": 6107418,
+     "release": "stations"
+    },
+    {
+     "name": "Giorgio's apartment mix 001",
+     "url": "https://github.com/fewmet/leonida-radio/releases/download/stations/Venue-music__51119__Giorgio-s-apartment-mix-001.opus",
+     "size": 4774378,
+     "release": "stations"
+    },
+    {
+     "name": "Giorgio's apartment mix 002",
+     "url": "https://github.com/fewmet/leonida-radio/releases/download/stations/Venue-music__51119__Giorgio-s-apartment-mix-002.opus",
+     "size": 4387330,
+     "release": "stations"
+    },
+    {
+     "name": "Giorgio's apartment mix 003",
+     "url": "https://github.com/fewmet/leonida-radio/releases/download/stations/Venue-music__51119__Giorgio-s-apartment-mix-003.opus",
+     "size": 4645362,
+     "release": "stations"
+    },
+    {
+     "name": "Giorgio's apartment mix 004",
+     "url": "https://github.com/fewmet/leonida-radio/releases/download/stations/Venue-music__51119__Giorgio-s-apartment-mix-004.opus",
+     "size": 5677490,
+     "release": "stations"
+    },
+    {
+     "name": "Minigolf cue 001",
+     "url": "https://github.com/fewmet/leonida-radio/releases/download/stations/Venue-music__51119__Minigolf-cue-001.opus",
+     "size": 975490,
+     "release": "stations"
+    },
+    {
+     "name": "Minigolf cue 002",
+     "url": "https://github.com/fewmet/leonida-radio/releases/download/stations/Venue-music__51119__Minigolf-cue-002.opus",
+     "size": 969372,
+     "release": "stations"
+    },
+    {
+     "name": "Minigolf cue 003",
+     "url": "https://github.com/fewmet/leonida-radio/releases/download/stations/Venue-music__51119__Minigolf-cue-003.opus",
+     "size": 976134,
+     "release": "stations"
+    },
+    {
+     "name": "Minigolf cue 004",
+     "url": "https://github.com/fewmet/leonida-radio/releases/download/stations/Venue-music__51119__Minigolf-cue-004.opus",
+     "size": 961617,
+     "release": "stations"
+    },
+    {
+     "name": "Minigolf cue 005",
+     "url": "https://github.com/fewmet/leonida-radio/releases/download/stations/Venue-music__51119__Minigolf-cue-005.opus",
+     "size": 983862,
+     "release": "stations"
+    },
+    {
+     "name": "Minigolf cue 006",
+     "url": "https://github.com/fewmet/leonida-radio/releases/download/stations/Venue-music__51119__Minigolf-cue-006.opus",
+     "size": 986465,
+     "release": "stations"
+    },
+    {
+     "name": "Minigolf cue 007",
+     "url": "https://github.com/fewmet/leonida-radio/releases/download/stations/Venue-music__51119__Minigolf-cue-007.opus",
+     "size": 983540,
+     "release": "stations"
+    },
+    {
+     "name": "Oceanarium cue 001",
+     "url": "https://github.com/fewmet/leonida-radio/releases/download/stations/Venue-music__51119__Oceanarium-cue-001.opus",
+     "size": 5677490,
+     "release": "stations"
+    },
+    {
+     "name": "Seasonal house cue 001",
+     "url": "https://github.com/fewmet/leonida-radio/releases/download/stations/Venue-music__51119__Seasonal-house-cue-001.opus",
+     "size": 458827,
+     "release": "stations"
+    },
+    {
+     "name": "Wild West minigolf cue 001",
+     "url": "https://github.com/fewmet/leonida-radio/releases/download/stations/Venue-music__51119__Wild-West-minigolf-cue-001.opus",
+     "size": 2316635,
+     "release": "stations"
+    }
+   ]
+  }
+ ]
+}
