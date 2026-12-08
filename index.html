@@ -250,15 +250,16 @@ function addFiles(entries) {
   let added = 0;
   for (const e of entries) {
     const { file, path } = e;
-    if (!AUDIO.test(file.name)) continue;
-    const key = path + "|" + file.size;
+    const size = file ? file.size : e.size;
+    if (!AUDIO.test(file ? file.name : path)) continue;
+    const key = path + "|" + size;
     if (seen.has(key)) continue;
     seen.add(key);
     const parts = path.split("/").filter(Boolean);
     const { cat, group } = e.group ? { cat: "radio", group: e.group } : categorize(parts);
     const map = CATS[cat];
     if (!map.has(group)) map.set(group, { name: group, cat, tracks: [], custom: !!e.custom });
-    map.get(group).tracks.push({ file, path, name: prettify(file.name), group, cat, key });
+    map.get(group).tracks.push({ file, url: e.url, size, path, name: e.title || prettify(file ? file.name : path.split("/").pop()), group, cat, key });
     added++;
   }
   for (const map of Object.values(CATS))
@@ -416,6 +417,27 @@ $("customZip").onchange = async e => {
   if (out.length) addCustom(out); else renderAll();
 };
 
+// Stations hosted in the repo's stations/ folder (everyone sees these)
+async function loadHosted() {
+  if (location.protocol === "file:") return;
+  try {
+    const r = await fetch("stations.json", { cache: "no-cache" });
+    if (!r.ok) return;
+    const data = await r.json();
+    const entries = [];
+    for (const st of data.stations || []) {
+      for (const t of st.tracks || []) {
+        entries.push({
+          path: "hosted/" + t.path,
+          url: t.path.split("/").map(encodeURIComponent).join("/"),
+          size: t.size, title: t.title || prettify(t.name), group: st.name
+        });
+      }
+    }
+    if (entries.length) addFiles(entries);
+  } catch {}
+}
+
 async function loadSavedCustom() {
   try {
     const recs = await DB.all();
@@ -465,7 +487,7 @@ function renderRadio() {
     <button class="btn" data-add="dir">+ From folder</button>
     <button class="btn" data-add="zip">+ From zip</button>
     ${customs.map(s => `<span class="chip">${esc(s.name)} <small>${s.tracks.length}</small><button title="Remove ${esc(s.name)}" data-rm="${esc(s.name)}">&times;</button></span>`).join("")}
-    <span class="note">Same layout as Radio.zip: a folder of audio files is one station, and a folder of folders adds one station per subfolder. Custom stations are saved in this browser, so they're still here next time.</span>
+    <span class="note">Same layout as Radio.zip: a folder of audio files is one station, and a folder of folders adds one station per subfolder. Stations you add here are saved in this browser only.</span>
   </div>`;
   const bindTools = () => {
     v.querySelector("[data-add=dir]").onclick = () => $("customDir").click();
@@ -527,7 +549,7 @@ function renderList(cat) {
       ${list.map((t, i) => `<div class="row ${curTrack === t ? "on" : ""}" data-i="${i}">
           <span class="n">${i + 1}</span>
           <div class="t">${esc(t.name)}${q ? `<div class="sub">${esc(t.group)}</div>` : ""}</div>
-          <span class="sub">${(t.file.size / 1048576).toFixed(1)} MB</span>
+          <span class="sub">${t.size ? (t.size / 1048576).toFixed(1) + " MB" : ""}</span>
         </div>`).join("")}
     </div></div>`;
   v.querySelectorAll(".groups button").forEach(b => b.onclick = () => {
@@ -554,10 +576,10 @@ function shuffled(n) {
 
 function load(track, startAt) {
   if (curUrl) URL.revokeObjectURL(curUrl);
-  curUrl = URL.createObjectURL(track.file);
+  curUrl = track.file ? URL.createObjectURL(track.file) : null;
   curTrack = track;
   $("err").textContent = "";
-  audio.src = curUrl;
+  audio.src = curUrl || track.url;
   audio.onloadedmetadata = () => {
     let t = 0;
     if (startAt === "random") t = audio.duration * (0.1 + Math.random() * 0.6);
@@ -724,6 +746,7 @@ document.addEventListener("keydown", e => {
 });
 
 renderAll();
+loadHosted();
 loadSavedCustom();
 </script>
 </body>
