@@ -71,62 +71,65 @@
 
   /* ---- the radio menu that drops down from the top ---- */
   .hud {
-    position: fixed; top: 62px; left: 50%; width: min(1040px, 96vw); z-index: 4;
+    position: fixed; top: 58px; left: 50%; width: min(1100px, 100vw); z-index: 4;
     transform: translate(-50%, 0); transition: transform .35s cubic-bezier(.2,.9,.25,1.1), opacity .25s;
-    background: var(--glass); backdrop-filter: blur(16px) saturate(1.2);
-    border: 1px solid #ffffff1c; border-radius: 22px; box-shadow: 0 20px 60px #000a;
-    padding: 12px 0 0;
+    background: radial-gradient(ellipse 60% 70% at 50% 45%, #000000b0, #00000060 55%, transparent 78%);
+    padding: 4px 0 0;
   }
   body:not(.menu-open) .hud { transform: translate(-50%, -130%); opacity: 0; pointer-events: none; }
-  .hrow { display: grid; grid-template-columns: 118px 1fr; align-items: center; opacity: .62; transition: opacity .2s; }
-  .hrow.on { opacity: 1; }
-  .hrow + .hrow { border-top: 1px solid #ffffff10; }
-  .hlabel { font: 700 15px var(--cond); letter-spacing: 2.5px; text-transform: uppercase; padding-left: 22px; color: var(--dim); }
-  .hrow.on .hlabel { color: var(--text); }
-  .hrow.on .hlabel::before { content: ""; display: inline-block; width: 4px; height: 14px; margin-right: 8px; background: var(--grad); border-radius: 2px; vertical-align: -1px; }
-  .car {
-    display: flex; gap: 14px; overflow-x: auto; padding: 14px 40px; scroll-behavior: smooth; scrollbar-width: none;
-    -webkit-mask: linear-gradient(90deg, transparent, #000 6%, #000 94%, transparent); mask: linear-gradient(90deg, transparent, #000 6%, #000 94%, transparent);
+  /* category tabs: Radio / On Demand / Music */
+  .tabs { display: flex; justify-content: center; gap: 22px; padding: 4px 0 0; }
+  .tab { background: none; border: none; padding: 4px 2px 6px; font: 700 14px var(--cond); letter-spacing: 2.5px; text-transform: uppercase; color: #ffffff70; position: relative; text-shadow: 0 1px 8px #000; }
+  .tab:hover { color: #ffffffb0; }
+  .tab.on { color: #fff; }
+  .tab.on::after { content: ""; position: absolute; left: 20%; right: 20%; bottom: 0; height: 3px; border-radius: 2px; background: var(--grad); }
+  /* the side-scrolling station strip; the picked one sits in the middle */
+  .strip {
+    position: relative; height: 162px; overflow: hidden; touch-action: pan-y; user-select: none;
+    -webkit-mask: linear-gradient(90deg, transparent, #000 14%, #000 86%, transparent); mask: linear-gradient(90deg, transparent, #000 14%, #000 86%, transparent);
   }
-  .car::-webkit-scrollbar { display: none; }
-  .tile {
-    flex: 0 0 auto; width: 74px; height: 74px; border-radius: 20px; border: none; position: relative;
-    display: flex; align-items: center; justify-content: center; text-align: center;
-    font: 700 21px/1 var(--cond); letter-spacing: .5px; color: #fff; text-shadow: 0 2px 6px #0007;
-    background: linear-gradient(145deg, hsl(var(--h) 85% 62%), hsl(calc(var(--h) + 40) 80% 38%));
-    box-shadow: inset 0 0 0 1px #ffffff30, 0 6px 16px #0006; transition: transform .18s, box-shadow .18s;
+  .st {
+    position: absolute; left: 50%; top: 50%; width: 78px; height: 78px; margin: -39px 0 0 -39px; padding: 0;
+    background: none; border: none; color: #fff;
+    transform: translateX(var(--x, 0px)) scale(var(--s, 1)); opacity: var(--o, 1);
+    transition: transform .34s cubic-bezier(.2,.85,.25,1), opacity .3s, filter .3s;
+    filter: saturate(.75) brightness(.8);
   }
-  .tile small { position: absolute; bottom: 6px; left: 0; right: 0; font: 600 9px var(--cond); letter-spacing: 1px; opacity: .85; overflow: hidden; white-space: nowrap; text-overflow: ellipsis; padding: 0 6px; }
-  .tile:hover { transform: scale(1.06); }
-  .tile.sel { transform: scale(1.2); box-shadow: 0 0 0 3px #fff, 0 0 28px hsl(var(--h) 90% 60% / .8); z-index: 1; }
-  .hrow:not(.on) .tile.sel { box-shadow: 0 0 0 2px #ffffff99; transform: scale(1.08); }
-  .tile.has-logo { background: radial-gradient(circle at 50% 40%, #2a2433, #0d0b12); }
-  .tile .logo-img { position: absolute; inset: 5px; width: calc(100% - 10px); height: calc(100% - 10px); object-fit: contain; filter: drop-shadow(0 2px 6px #000a); }
-  .tile.has-logo .ini, .tile.has-logo small { display: none; }
-  .tile .eq { z-index: 1; }
+  .st.nt { transition: none; }
+  .st.gone { pointer-events: none; }
+  .st.sel { filter: drop-shadow(0 0 12px #ffffff38) drop-shadow(0 8px 16px #000d); z-index: 2; }
+  .st:not(.sel):hover { filter: none; }
+  .st .disc {
+    position: absolute; inset: 6px; border-radius: 50%; display: flex; align-items: center; justify-content: center;
+    font: 700 21px/1 var(--cond); letter-spacing: .5px; text-shadow: 0 2px 6px #0008;
+    background: radial-gradient(circle at 35% 30%, hsl(var(--h) 85% 64%), hsl(calc(var(--h) + 35) 75% 34%) 75%);
+    box-shadow: inset 0 0 0 2px #ffffff38, 0 6px 16px #0008;
+  }
+  .st.has-logo .disc { display: none; }
+  .st .logo-img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: contain; filter: drop-shadow(0 3px 8px #000c); pointer-events: none; }
+  .st.off .disc { background: radial-gradient(circle at 35% 30%, #3a3446, #15121b 75%); font-size: 30px; }
+  .st.custom::after { content: "★"; position: absolute; top: 0; right: 0; width: 18px; height: 18px; border-radius: 50%; background: var(--teal); color: #07060b; font-size: 11px; display: flex; align-items: center; justify-content: center; }
+  .st .eq { top: auto; bottom: -12px; left: 50%; transform: translateX(-50%); display: none; }
+  .st.live .eq { display: flex; }
+  .np-art .eq { display: none; }
   .np-art { position: relative; overflow: hidden; }
   .np-art.has-logo { background: radial-gradient(circle at 50% 40%, #2a2433, #0d0b12); }
   .np-art .logo-img { position: absolute; inset: 4px; width: calc(100% - 8px); height: calc(100% - 8px); object-fit: contain; }
   .np-art.has-logo .ini { display: none; }
-  .tile.off { --h: 260; background: #24202c; font-size: 26px; }
-  .tile.custom::after { content: "★"; position: absolute; top: -5px; right: -5px; width: 18px; height: 18px; border-radius: 50%; background: var(--teal); color: #07060b; font-size: 11px; display: flex; align-items: center; justify-content: center; text-shadow: none; }
+  .strip .none { position: absolute; inset: 0; display: flex; align-items: center; justify-content: center; color: var(--dim); font-size: 14px; text-align: center; padding: 0 20px; }
   .eq { position: absolute; top: 7px; left: 8px; display: flex; gap: 2px; align-items: flex-end; height: 12px; }
   .eq i { width: 3px; background: #fff; border-radius: 1px; animation: eq .9s ease-in-out infinite; }
   .eq i:nth-child(2) { animation-delay: -.3s; } .eq i:nth-child(3) { animation-delay: -.6s; }
   .paused .eq i { animation-play-state: paused; }
   @keyframes eq { 0%, 100% { height: 3px; } 50% { height: 12px; } }
-  .car .none { color: var(--dim); font-size: 14px; padding: 26px 0; }
-  .caption {
-    display: grid; grid-template-columns: 1fr auto; gap: 4px 16px; align-items: end;
-    padding: 14px 24px 14px; border-top: 1px solid #ffffff14; background: linear-gradient(180deg, #ffffff08, transparent);
-    border-radius: 0 0 22px 22px;
-  }
-  .cap-name { font: 700 clamp(24px, 3.4vw, 36px)/1 var(--cond); letter-spacing: 1.5px; text-transform: uppercase; }
-  .cap-sub { grid-column: 1; color: var(--dim); font-size: 14px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .caption { display: flex; flex-direction: column; align-items: center; gap: 6px; padding: 0 20px 14px; text-align: center; }
+  .cap-name { font: 700 clamp(24px, 3.4vw, 36px)/1 var(--cond); letter-spacing: 1.5px; text-transform: uppercase; text-shadow: 0 2px 14px #000; }
+  .cap-line { display: flex; align-items: center; gap: 10px; max-width: 100%; }
+  .cap-sub { color: var(--dim); font-size: 14px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; text-shadow: 0 1px 8px #000; }
   .cap-sub b { color: var(--text); font-weight: 600; }
-  .cap-state { grid-row: 1; grid-column: 2; justify-self: end; font: 700 13px var(--cond); letter-spacing: 2px; padding: 4px 10px; border-radius: 6px; background: #ffffff14; color: var(--dim); }
+  .cap-state { flex: none; font: 700 12px var(--cond); letter-spacing: 2px; padding: 3px 9px; border-radius: 6px; background: #ffffff1c; color: var(--dim); }
   .cap-state.live { background: var(--pink); color: #fff; }
-  .hints { grid-column: 2; display: flex; gap: 10px; align-items: center; color: var(--dim); font-size: 12px; white-space: nowrap; }
+  .hints { display: flex; gap: 8px; align-items: center; color: #ffffff80; font-size: 11px; white-space: nowrap; text-shadow: 0 1px 6px #000; }
 
   /* ---- phone with the song / episode list ---- */
   .phone {
@@ -261,15 +264,14 @@
     .logo { font-size: 18px; white-space: nowrap; }
     .topbar { gap: 8px; }
     #pick, #pickZip, #reopen { display: none; }
-    .list-btn { display: inline-block; grid-row: 2; grid-column: 2; justify-self: end; padding: 5px 12px; }
+    .list-btn { display: inline-block; padding: 5px 12px; }
     .phone { top: 22vh !important; bottom: 8px; left: 8px; right: 8px; z-index: 8; }
     body:not(.sheet-open) .phone { transform: translateY(110%); opacity: 0; pointer-events: none; }
     .ph-close { display: block; position: absolute; top: 10px; right: 12px; background: #ffffff14; border: none; border-radius: 50%; width: 32px; height: 32px; font-size: 20px; }
-    .hrow { grid-template-columns: 1fr; }
-    .hlabel { padding: 6px 0 0 16px; font-size: 13px; }
-    .car { padding: 12px 24px 16px; gap: 10px; }
-    .tile { width: 58px; height: 58px; border-radius: 16px; font-size: 17px; }
-    .caption { padding: 10px 16px; }
+    .strip { height: 124px; }
+    .st { width: 64px; height: 64px; margin: -32px 0 0 -32px; }
+    .tabs { gap: 16px; }
+    .hints { display: none; }
     .counts { display: none; }
   }
 </style>
@@ -307,13 +309,13 @@
 </div>
 
 <section class="hud" id="hud" aria-label="Radio menu">
-  <div id="hudRows"></div>
+  <div class="tabs" id="hudTabs"></div>
+  <div class="strip" id="strip"></div>
   <div class="caption">
     <div class="cap-name" id="capName">Radio</div>
-    <div class="cap-state" id="capState">OFF</div>
-    <div class="cap-sub" id="capSub"></div>
+    <div class="cap-line"><span class="cap-state" id="capState">OFF</span><span class="cap-sub" id="capSub"></span></div>
     <button class="pill-btn list-btn" id="listBtn">&#9776; List</button>
-    <div class="hints"><kbd>Q</kbd><kbd>E</kbd> change <kbd>&uarr;</kbd><kbd>&darr;</kbd> rows <kbd>Enter</kbd> play <kbd>Space</kbd> pause</div>
+    <div class="hints"><kbd>Q</kbd><kbd>E</kbd> scroll <kbd>&uarr;</kbd><kbd>&darr;</kbd> radio / on demand / music <kbd>Enter</kbd> play <kbd>Space</kbd> pause</div>
   </div>
 </section>
 
@@ -422,7 +424,6 @@
     <button id="prev" title="Previous (Shift + Left)">&#9198;</button>
     <button class="pp" id="pp" title="Play / pause (Space)">&#9654;</button>
     <button id="next" title="Next (Shift + Right)">&#9197;</button>
-    <button class="tog" id="shuf" title="Shuffle music and episodes">Shuffle</button>
     <button class="tog on" id="fx" title="Tuning static when you switch stations">Static</button>
     <span class="vol"><input type="range" id="vol" min="0" max="1" step="0.01" value="0.8" title="Volume"></span>
   </div>
@@ -438,7 +439,7 @@ const audio = new Audio();
 audio.preload = "metadata";
 let mode = null;          // {type:"radio", st} | {type:"list", list, i}
 let curUrl = null, curTrack = null;
-let shuffle = false, staticFx = true;
+let staticFx = true;
 let selGroup = { music: null, talk: null };
 let query = { music: "", talk: "" };
 
@@ -1280,37 +1281,98 @@ function renderAll() {
   renderHud();
 }
 
+// GTA-style side scroller: the picked item sits in the middle, the rest slide left
+// and right and wrap around. Items are kept between renders so moves animate.
+let stripKey = "";
+function stripLayout(n, sel) {
+  const w = $("strip").clientWidth || 900;
+  const gap = w < 640 ? 76 : 96;
+  const reach = Math.ceil(w / 2 / gap) + 1;
+  return { gap, reach, sel, n };
+}
+function stripPos(i, L) {
+  let d = i - L.sel;
+  if (L.n > 2) { d = ((d % L.n) + L.n) % L.n; if (d > L.n / 2) d -= L.n; }
+  const a = Math.abs(d);
+  const x = d === 0 ? 0 : Math.sign(d) * (a * L.gap + L.gap * 0.32);
+  const sc = d === 0 ? 1.45 : Math.max(0.62, 1 - 0.07 * a);
+  const op = a > L.reach ? 0 : d === 0 ? 1 : Math.max(0.22, 0.9 - 0.13 * a);
+  return { d, x, sc, op };
+}
 function renderHud() {
   document.body.classList.toggle("menu-open", UI.menu);
   $("menuBtn").classList.toggle("on", UI.menu);
   const playing = playingGroup();
   const paused = audio.paused;
-  $("hudRows").innerHTML = visibleRows().map(r => {
-    const items = rowItems(r.id);
-    const tiles = items.map((it, i) => {
-      if (it.off) return `<button class="tile off ${UI.sel.radio === i ? "sel" : ""}" data-row="radio" data-i="${i}" title="Turn the radio off">&#9211;</button>`;
-      const live = it === playing;
+  const rows = visibleRows();
+  $("hudTabs").innerHTML = rows.length > 1
+    ? rows.map(r => `<button class="tab ${UI.row === r.id ? "on" : ""}" data-row="${r.id}">${r.label}</button>`).join("") : "";
+  $("hudTabs").querySelectorAll(".tab").forEach(t => t.onclick = () => { UI.row = t.dataset.row; UI.q = ""; $("phSearch").value = ""; renderHud(); });
+
+  const strip = $("strip");
+  const items = rowItems(UI.row);
+  const key = UI.row + "|" + items.map(it => it.off ? "\u0000off" : it.name + (it.custom ? "*" : "")).join("|");
+  const fresh = key !== stripKey;
+  if (fresh) {
+    stripKey = key;
+    strip.innerHTML = items.map((it, i) => {
+      if (it.off) return `<button class="st off" style="--h:260" data-i="${i}" title="Turn the radio off"><span class="disc">&#9211;</span></button>`;
       const logo = logoImg(it.name);
-      return `<button class="tile ${logo ? "has-logo" : ""} ${UI.sel[r.id] === i ? "sel" : ""} ${it.custom ? "custom" : ""} ${live && paused ? "paused" : ""}" style="--h:${hue(it.name)}" data-row="${r.id}" data-i="${i}" title="${esc(it.name)}">
-        ${logo}${live ? `<span class="eq"><i></i><i></i><i></i></span>` : ""}<span class="ini">${esc(initials(it.name))}</span><small>${esc(it.name)}</small></button>`;
-    }).join("");
-    const empty = r.id === "radio" && items.length === 1 ? `<div class="none">No stations yet${store.get("token", "") ? " — add some from the ⚙ menu" : ""}</div>` : "";
-    return `<div class="hrow ${UI.row === r.id ? "on" : ""}" data-row="${r.id}"><div class="hlabel">${r.label}</div><div class="car">${tiles}${empty}</div></div>`;
-  }).join("");
-  $("hudRows").querySelectorAll(".tile").forEach(t => t.onclick = () => {
-    UI.row = t.dataset.row;
-    UI.sel[UI.row] = +t.dataset.i;
-    activate(true);
+      return `<button class="st ${logo ? "has-logo" : ""} ${it.custom ? "custom" : ""}" style="--h:${hue(it.name)}" data-i="${i}" title="${esc(it.name)}">${logo}<span class="disc">${esc(initials(it.name))}</span><span class="eq"><i></i><i></i><i></i></span></button>`;
+    }).join("") + (UI.row === "radio" && items.length === 1 ? `<div class="none">No stations yet${store.get("token", "") ? " — add some from the ⚙ menu" : ""}</div>` : "");
+    strip.querySelectorAll(".st").forEach(el => el.onclick = () => {
+      if (el.classList.contains("gone")) return;
+      UI.sel[UI.row] = +el.dataset.i;
+      activate(true);
+    });
+  }
+  selItem();
+  const L = stripLayout(items.length, UI.sel[UI.row]);
+  const els = strip.querySelectorAll(".st");
+  els.forEach(el => {
+    const i = +el.dataset.i, it = items[i];
+    const p = stripPos(i, L);
+    // an item wrapping from one end to the other jumps instead of flying across
+    const jump = fresh || (el._d !== undefined && Math.abs(p.d - el._d) > 2);
+    if (jump) el.classList.add("nt");
+    el.style.setProperty("--x", p.x + "px");
+    el.style.setProperty("--s", p.sc);
+    el.style.setProperty("--o", p.op);
+    el.classList.toggle("sel", p.d === 0);
+    el.classList.toggle("gone", p.op === 0);
+    el.classList.toggle("live", !it.off && it === playing);
+    el.classList.toggle("paused", !it.off && it === playing && paused);
+    el._d = p.d;
   });
-  $("hudRows").querySelectorAll(".hrow").forEach(h => h.onmouseenter = null);
-  requestAnimationFrame(() => document.querySelectorAll(".hrow .tile.sel").forEach(el => {
-    const car = el.parentElement;
-    car.scrollLeft = el.offsetLeft - car.clientWidth / 2 + el.clientWidth / 2;
-  }));
+  if (strip.querySelector(".nt")) { void strip.offsetWidth; requestAnimationFrame(() => els.forEach(el => el.classList.remove("nt"))); }
   renderCaption();
   renderPhone();
   placePhone();
 }
+// mouse wheel and swipes scroll the strip
+{
+  const strip = $("strip");
+  let wheelAcc = 0, wheelAt = 0;
+  strip.addEventListener("wheel", e => {
+    const dv = Math.abs(e.deltaX) > Math.abs(e.deltaY) ? e.deltaX : e.deltaY;
+    e.preventDefault();
+    wheelAcc += dv;
+    const now = Date.now();
+    if (Math.abs(wheelAcc) > 40 && now - wheelAt > 90) { moveSel(wheelAcc > 0 ? 1 : -1); wheelAcc = 0; wheelAt = now; }
+  }, { passive: false });
+  let sx = null, sid = null, moved = 0;
+  strip.addEventListener("pointerdown", e => { sx = e.clientX; sid = e.pointerId; moved = 0; });
+  strip.addEventListener("pointermove", e => {
+    if (sx === null || e.pointerId !== sid || e.pointerType === "mouse" && !e.buttons) return;
+    const dx = e.clientX - sx;
+    const g = stripLayout(1, 0).gap * 0.7;
+    if (Math.abs(dx) > g) { moveSel(dx < 0 ? 1 : -1); sx = e.clientX; moved++; }
+  });
+  const end = () => { sx = null; };
+  strip.addEventListener("pointerup", end); strip.addEventListener("pointercancel", end);
+  strip.addEventListener("click", e => { if (moved) { e.stopPropagation(); e.preventDefault(); moved = 0; } }, true);
+}
+window.addEventListener("resize", () => renderHud());
 function placePhone() {
   const r = $("hud").getBoundingClientRect();
   const top = UI.menu ? Math.round(r.bottom + 14) : 70;
@@ -1337,7 +1399,7 @@ function renderCaption() {
   if (it === playing && curTrack) $("capSub").innerHTML = UI.row === "radio" && curTrack.role && curTrack.role !== "song" && curTrack.cat !== "talk"
     ? `<b>${{ dj: "DJ on air", intro: "DJ on air", outro: "DJ on air", link: "DJ on air", id: "Station ID", ad: "Ad break", bed: "On air" }[curTrack.role] || "On air"}</b>`
     : `&#9835; <b>${esc(curTrack.name)}</b>`;
-  else if (UI.row === "radio") $("capSub").textContent = `${it.tracks.length} tracks`;
+  else if (UI.row === "radio") $("capSub").textContent = `${it.tracks.length} track${it.tracks.length > 1 ? "s" : ""}`;
   else if (UI.row === "talk") $("capSub").textContent = `${it.tracks.length} episode${it.tracks.length > 1 ? "s" : ""}`;
   else $("capSub").textContent = `${it.tracks.length} song${it.tracks.length > 1 ? "s" : ""}`;
 }
@@ -1356,11 +1418,10 @@ function renderPhone() {
   $("phKind").textContent = UI.row === "radio" ? (programmed ? (list[0] && list[0].cat === "talk" ? "Shows on this station" : "Songs on this station") : "On this station") : row.kind;
   $("phActions").innerHTML = UI.row === "radio"
     ? `<button class="btn primary" data-a="tune">Tune in</button>`
-    : `<button class="btn primary" data-a="play">${UI.row === "talk" ? "Play from start" : "Play all"}</button><button class="btn" data-a="shuffle">Shuffle</button>`;
+    : `<button class="btn primary" data-a="play">Play</button>`;
   $("phActions").querySelectorAll("button").forEach(b => b.onclick = () => {
     if (b.dataset.a === "tune") tuneIn(it);
-    else if (b.dataset.a === "play") playList(list, 0, false);
-    else playList(list, Math.floor(Math.random() * list.length), true);
+    else playList(list, Math.floor(Math.random() * list.length));
   });
   // big folders (thousands of files) only draw the first 300 rows; search finds the rest
   let shown = 0, more = 0;
@@ -1380,7 +1441,7 @@ function renderPhone() {
   $("phList").querySelectorAll(".ph-row[data-i]").forEach(r => r.onclick = () => {
     const i = +r.dataset.i;
     if (UI.row === "radio") playOnStation(it, list[i]);
-    else playList(list, i, false);
+    else playList(list, i);
   });
 }
 $("phSearch").oninput = () => { UI.q = $("phSearch").value; renderPhone(); };
@@ -1619,7 +1680,9 @@ function radioStep(dir, auto) {
   load(st.cur, 0);
 }
 
-function playList(list, i, mix = shuffle) {
+// Music and shows always shuffle. Picking a song plays it first, then the rest in a random order.
+function playList(list, i) {
+  const mix = true;
   if (!list.length) return;
   saveStation();
   const order = mix ? shuffled(list.length) : [...Array(list.length).keys()];
@@ -1727,16 +1790,14 @@ function playStatic() {
 
 /* ---------- controls ---------- */
 $("pp").onclick = () => {
-  if (!curTrack) { const it = selItem(); if (it && !it.off) { activate(true); if (UI.row !== "radio") playList(it.tracks, 0, false); } else cycleStation(1); return; }
+  if (!curTrack) { const it = selItem(); if (it && !it.off) { activate(true); if (UI.row !== "radio") playList(it.tracks, Math.floor(Math.random() * it.tracks.length)); } else cycleStation(1); return; }
   audio.paused ? audio.play() : audio.pause();
 };
 $("next").onclick = () => step(1);
 $("prev").onclick = () => step(-1);
-$("shuf").onclick = () => { shuffle = !shuffle; $("shuf").classList.toggle("on", shuffle); store.set("shuffle", shuffle); };
 $("fx").onclick = () => { staticFx = !staticFx; $("fx").classList.toggle("on", staticFx); store.set("static", staticFx); };
 $("vol").oninput = () => { audio.volume = +$("vol").value; store.set("vol", audio.volume); };
 
-shuffle = store.get("shuffle", false); $("shuf").classList.toggle("on", shuffle);
 staticFx = store.get("static", true); $("fx").classList.toggle("on", staticFx);
 audio.volume = store.get("vol", 0.8); $("vol").value = audio.volume;
 
@@ -1757,7 +1818,7 @@ document.addEventListener("keydown", e => {
     const it = selItem();
     if (!it) return;
     if (UI.row === "radio") activate(true);
-    else playList(it.tracks, 0, false);
+    else playList(it.tracks, Math.floor(Math.random() * it.tracks.length));
   }
   else if (k === "Escape") setMenu(false);
 });
