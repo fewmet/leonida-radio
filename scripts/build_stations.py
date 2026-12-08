@@ -30,13 +30,25 @@ def station_for(zip_name, parts):
     return zip_name, []
 
 
+def strip_wrappers(paths):
+    """Drop a wrapper folder that every file shares when it's clearly a container
+    ("Radio Stations/A/x.mp3" -> "A/x.mp3"). A plain station folder with its own
+    subfolders ("Flash Mix/Songs/x.mp3") stays one station."""
+    paths = [list(p) for p in paths]
+    generic = re.compile(r"station|radio|music|podcast|talk|show|pack|collection|archive|all", re.I)
+    while paths and all(len(p) > 2 for p in paths) and len({p[0] for p in paths}) == 1 and generic.search(paths[0][0]):
+        paths = [p[1:] for p in paths]
+    return paths
+
+
 def unpack(zpath):
     zip_name = zpath.stem
     with zipfile.ZipFile(zpath) as z:
-        for info in z.infolist():
-            if info.is_dir() or "__MACOSX" in info.filename or not AUDIO.search(info.filename):
-                continue
-            parts = [p for p in info.filename.replace("\\", "/").split("/") if p and p not in (".", "..")]
+        infos = [i for i in z.infolist() if not i.is_dir() and "__MACOSX" not in i.filename and AUDIO.search(i.filename)]
+        raw = [[p for p in i.filename.replace("\\", "/").split("/") if p and p not in (".", "..")] for i in infos]
+        if not any(d.strip().lower() == "radio" for p in raw for d in p[:-1]):
+            raw = strip_wrappers(raw)
+        for info, parts in zip(infos, raw):
             station, sub = station_for(zip_name, parts)
             dest = STATIONS.joinpath(clean(station), *[clean(s) for s in sub], clean(parts[-1]))
             dest.parent.mkdir(parents=True, exist_ok=True)

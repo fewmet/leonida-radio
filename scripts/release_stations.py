@@ -28,6 +28,17 @@ def station_for(zip_name, parts):
     return dirs[0] if dirs else zip_name
 
 
+def strip_wrappers(paths):
+    """Drop a wrapper folder that every file shares when it's clearly a container
+    ("Radio Stations/A/x.mp3" -> "A/x.mp3"). A plain station folder with its own
+    subfolders ("Flash Mix/Songs/x.mp3") stays one station."""
+    paths = [list(p) for p in paths]
+    generic = re.compile(r"station|radio|music|podcast|talk|show|pack|collection|archive|all", re.I)
+    while paths and all(len(p) > 2 for p in paths) and len({p[0] for p in paths}) == 1 and generic.search(paths[0][0]):
+        paths = [p[1:] for p in paths]
+    return paths
+
+
 def safe(s):
     return re.sub(r"[^A-Za-z0-9._-]+", "-", s).strip("-.") or "file"
 
@@ -63,11 +74,12 @@ def main(zips):
         with zipfile.ZipFile(zpath) as z:
             infos = sorted((i for i in z.infolist() if not i.is_dir() and AUDIO.search(i.filename) and "__MACOSX" not in i.filename),
                            key=lambda i: i.filename.lower())
-            split = lambda i: [p for p in i.filename.replace("\\", "/").split("/") if p and p not in (".", "..")]
-            found = {station_for(zip_name, split(i)) for i in infos}
+            raw = [[p for p in i.filename.replace("\\", "/").split("/") if p and p not in (".", "..")] for i in infos]
+            if not any(d.strip().lower() == "radio" for p in raw for d in p[:-1]):
+                raw = strip_wrappers(raw)
+            found = {station_for(zip_name, p) for p in raw}
             rename = m.get("name") if m.get("name") and len(found) == 1 else None
-            for info in infos:
-                parts = split(info)
+            for info, parts in zip(infos, raw):
                 station = rename or station_for(zip_name, parts)
                 base = parts[-1]
                 asset = safe(station) + "__" + safe(base)

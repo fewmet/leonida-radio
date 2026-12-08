@@ -650,7 +650,7 @@ $("tokenIn").onkeydown = e => { if (e.key === "Enter") $("loginGo").click(); };
 $("logout").onclick = () => { store.set("token", ""); renderAll(); showAdmin(); };
 const TYPES = { radio: "Radio station", talk: "Podcast / talk", music: "Music" };
 const HELP = {
-  radio: "Each folder inside the zip becomes its own radio station, named after the folder. A zip with just audio files in it is one station: give it a name, or it uses the zip's name.",
+  radio: "A zip can hold many stations: each folder inside becomes its own station, named after the folder (an outer folder like \"Radio Stations\" is skipped). A zip with just audio files in it is one station: give it a name, or it uses the zip's name.",
   music: "Each folder inside the zip becomes its own music folder (album, playlist, artist...), named after the folder. A zip with just songs in it is one folder: give it a name, or it uses the zip's name.",
   talk: "Each folder inside the zip becomes its own show, named after the folder, with its files as episodes. A zip with just episodes in it is one show: give it a name, or it uses the zip's name."
 };
