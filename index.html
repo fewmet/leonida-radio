@@ -596,11 +596,14 @@ const ZipReader = {
 // "Radio talk") are skipped so each station or show gets its own tile.
 function roleOf(sub) {
   if (!sub) return "";
-  if (/\bsongs?\b|tracks?$/i.test(sub)) return "song";
-  if (/\bdj\b|vocal|host|presenter/i.test(sub)) return "dj";
+  if (/intro/i.test(sub)) return "intro";
+  if (/outro/i.test(sub)) return "outro";
+  if (/\blinks?\b/i.test(sub)) return "link";
+  if (/\bdj\b|vocal|host|presenter|spoken|break/i.test(sub)) return "dj";
   if (/\bids?\b|jingle|imaging|ident/i.test(sub)) return "id";
   if (/\bbeds?\b/i.test(sub)) return "bed";
-  if (/\bads?\b|promo|commercial|spots?\b/i.test(sub)) return "ad";
+  if (/\bads?\b|promo|commercial|spots?\b|sponsor/i.test(sub)) return "ad";
+  if (/\bsongs?\b|unlockable|hidden|bonus|tracks?\b/i.test(sub)) return "song";
   return "";
 }
 function zipPlace(root, path) {
@@ -1265,7 +1268,7 @@ function renderCaption() {
   state.textContent = live ? (UI.row === "radio" ? "LIVE" : "PLAYING") : UI.row === "radio" ? "TUNE IN" : "PRESS ENTER";
   state.className = "cap-state" + (live ? " live" : "");
   if (it === playing && curTrack) $("capSub").innerHTML = UI.row === "radio" && curTrack.role && curTrack.role !== "song" && curTrack.cat !== "talk"
-    ? `<b>${{ dj: "DJ on air", id: "Station ID", ad: "Ad break", bed: "On air" }[curTrack.role]}</b>`
+    ? `<b>${{ dj: "DJ on air", intro: "DJ on air", outro: "DJ on air", link: "DJ on air", id: "Station ID", ad: "Ad break", bed: "On air" }[curTrack.role] || "On air"}</b>`
     : `&#9835; <b>${esc(curTrack.name)}</b>`;
   else if (UI.row === "radio") $("capSub").textContent = `${it.tracks.length} tracks`;
   else if (UI.row === "talk") $("capSub").textContent = `${it.tracks.length} episode${it.tracks.length > 1 ? "s" : ""}`;
@@ -1416,23 +1419,78 @@ function saveStation() {
 }
 
 // A station with Songs / DJ / IDs / ads folders is programmed like in-game radio:
-// songs, with DJ breaks, station IDs and ad breaks between them.
+// the DJ's intro for a song, the song, sometimes its outro; time-of-day host links,
+// station IDs, and ad breaks (now and then with a news bulletin).
+const songKey = name => name.toLowerCase().replace(/^dj (intro|outro)\s*\d*\s*-\s*/, "").replace(/[^a-z0-9]+/g, " ").trim();
 function stationPools(st) {
-  const by = r => st.tracks.filter(t => t.role === r);
+  if (st._pools && st._pools.n === st.tracks.length + CATS.talk.size + SHARED_ADS.length) return st._pools;
+  const by = (...r) => st.tracks.filter(t => r.includes(t.role));
   let songs = by("song");
   if (!songs.length) {
     // talk stations: use their shows from the On Demand zip if it's loaded
     const talk = [...CATS.talk.values()].find(g => g.name.toLowerCase() === st.name.toLowerCase() || g.name.toLowerCase().startsWith(st.name.toLowerCase() + " "));
     if (talk) songs = talk.tracks;
   }
+  const intros = {}, outros = {};
+  for (const t of by("intro")) (intros[songKey(t.name)] = intros[songKey(t.name)] || []).push(t);
+  for (const t of by("outro")) (outros[songKey(t.name)] = outros[songKey(t.name)] || []).push(t);
   const own = by("ad");
-  return { songs, dj: by("dj"), id: by("id"), ad: own.length ? own : SHARED_ADS };
+  const news = CATS.talk.get("News");
+  return st._pools = {
+    n: st.tracks.length + CATS.talk.size + SHARED_ADS.length,
+    songs, intros, outros, links: by("link"), dj: by("dj"), id: by("id"),
+    ad: own.length ? own : SHARED_ADS, news: news ? news.tracks : []
+  };
 }
 const isProgrammed = st => st.tracks.some(t => t.role && t.role !== "song") || st.tracks.some(t => t.role === "song");
 const pick = a => a[Math.floor(Math.random() * a.length)];
+function timeLinks(links) {
+  const h = new Date().getHours();
+  const part = h >= 5 && h < 12 ? "morning" : h < 17 ? "afternoon" : h < 21 ? "evening" : "night";
+  const fit = links.filter(t => new RegExp(part, "i").test(t.name));
+  const generic = links.filter(t => !/morning|afternoon|evening|night/i.test(t.name));
+  return fit.length ? fit.concat(generic) : links;
+}
+// Like shuffle on a playlist: every song plays once before any repeats, in a new
+// order each time round, and the last few songs never come straight back.
 function nextSong(st, pools) {
-  if (!st.bag || !st.bag.length) st.bag = shuffled(pools.songs.length);
-  return pools.songs[st.bag.pop()];
+  const n = pools.songs.length;
+  st.recent = st.recent || [];
+  if (!st.bag || !st.bag.length) {
+    st.bag = shuffled(n);
+    const keep = Math.min(st.recent.length, Math.floor(n / 2));
+    const recent = new Set(st.recent.slice(-keep));
+    // bag is used from the end: move recently played songs to the front so they come last
+    st.bag.sort((x, y) => (recent.has(y) ? 1 : 0) - (recent.has(x) ? 1 : 0));
+  }
+  const i = st.bag.pop();
+  st.recent.push(i);
+  if (st.recent.length > 10) st.recent.shift();
+  return pools.songs[i];
+}
+function songBlock(st, pools, plain) {
+  const song = nextSong(st, pools);
+  const k = song.role === "song" ? songKey(song.name) : "";
+  const out = [];
+  if (!plain && k && pools.intros[k] && Math.random() < 0.65) out.push(pick(pools.intros[k]));
+  out.push(song);
+  if (!plain && k && pools.outros[k] && Math.random() < 0.35) out.push(pick(pools.outros[k]));
+  return out;
+}
+function buildBlock(st, pools) {
+  const out = [];
+  st.sinceAd = (st.sinceAd || 0) + 1;
+  const r = Math.random();
+  if (pools.ad.length && st.sinceAd >= 4 && r < 0.4) {
+    st.sinceAd = 0;
+    out.push(pick(pools.ad));
+    if (pools.ad.length > 1 && Math.random() < 0.6) out.push(pick(pools.ad));
+    if (pools.news.length && Math.random() < 0.25) out.push(pick(pools.news));
+    if (pools.id.length) out.push(pick(pools.id));
+  } else if (pools.links.length && r < 0.55) out.push(pick(timeLinks(pools.links)));
+  else if (pools.dj.length && r < 0.65) out.push(pick(pools.dj));
+  else if (pools.id.length && r < 0.8) out.push(pick(pools.id));
+  return out.concat(songBlock(st, pools));
 }
 function stationNext(st, songOnly) {
   if (!isProgrammed(st)) {
@@ -1441,22 +1499,17 @@ function stationNext(st, songOnly) {
   }
   const pools = stationPools(st);
   if (!pools.songs.length) return pick(st.tracks);
-  let t;
-  if (songOnly || (st.cur && st.cur.role !== "song" && st.cur.cat !== "talk")) t = nextSong(st, pools);
-  else {
-    const r = Math.random();
-    st.sinceAd = (st.sinceAd || 0) + 1;
-    if (pools.ad.length && st.sinceAd >= 3 && r < 0.35) { st.sinceAd = 0; t = pick(pools.ad); }
-    else if (pools.dj.length && r < 0.6) t = pick(pools.dj);
-    else if (pools.id.length && r < 0.75) t = pick(pools.id);
-    else t = nextSong(st, pools);
-  }
-  return t;
+  if (songOnly) st.queue = songBlock(st, pools, true);
+  if (!st.queue || !st.queue.length) st.queue = buildBlock(st, pools);
+  return st.queue.shift();
 }
 function stationStart(st) {
   if (!isProgrammed(st)) return st.tracks[st.order[st.pos]];
   const pools = stationPools(st);
-  return pools.songs.length ? nextSong(st, pools) : pick(st.tracks);
+  st.queue = [];
+  if (!pools.songs.length) return pick(st.tracks);
+  const block = songBlock(st, pools, true);
+  return block[0];
 }
 
 function tuneIn(st) {
@@ -1566,7 +1619,7 @@ function updateNowPlaying() {
   const t = curTrack;
   const radio = mode.type === "radio";
   const where = radio ? mode.st.name : t.group;
-  const label = radio ? { dj: "DJ on air", id: where, ad: "Ad break", bed: where }[t.role] : "";
+  const label = radio ? { dj: "DJ on air", intro: "DJ on air", outro: "DJ on air", link: "DJ on air", id: where, ad: "Ad break", bed: where }[t.role] || (t.group === "News" && t.cat === "talk" && mode.st.name !== "News" ? "News bulletin" : "") : "";
   $("npTitle").textContent = label || t.name;
   $("npSub").innerHTML = radio ? `<span class="live">● LIVE</span> &nbsp;${esc(where)}` : esc(t.sub ? `${t.group} · ${t.sub}` : t.group);
   $("npArt").style.setProperty("--h", hue(where));
