@@ -18,18 +18,11 @@ Zip layout works the same as Radio.zip:
 
 Formats: mp3, m4a, ogg, opus, wav, flac, aac. mp3 or m4a is best (small files, plays everywhere).
 
-## Big zips (up to 2 GB each, free)
+## Where songs are stored
 
-Use a GitHub Release instead of this folder:
+Songs are saved inside the site itself (the `media/` folder), because GitHub release files can't be streamed by a web page. That means the whole site can hold about **1 GB** of audio (GitHub Pages' limit), and each song must be under 95 MB. Uploads that would go over 1 GB are stopped with an error.
 
-1. On the repo page, click **Releases** (right side), then **Draft a new release**.
-2. **Choose a tag**: type a new name like `stations-1` and click **Create new tag: stations-1 on publish**.
-3. **Release title**: anything, e.g. `Stations 1`.
-4. Drag your station zips into the **Attach binaries** box at the bottom and wait for every upload to finish.
-5. Click **Publish release**. Don't click "Save draft". Drafts are private and won't be processed.
-6. Wait for the **Stations from a release or link** job in the **Actions** tab to finish (bigger zips take longer). Each song gets stored in that release as its own file and the stations show up on the site.
-
-A release holds up to 1000 files, so use a new release (`stations-2`, ...) for each big batch.
+You can still hand zips in through a release: attach them to a published release and the job picks them up, then removes the zip.
 
 ### From the site (admin panel)
 
@@ -58,8 +51,8 @@ If your zip is already online somewhere with a **direct** download link (the lin
 
 ## Size limits
 
-- GitHub's website upload takes files up to 25 MB each. For bigger zips (up to 100 MB each), use GitHub Desktop.
-- Keep the whole repo under about 1 GB. That's GitHub Pages' site limit.
+- GitHub's website upload (this folder) takes files up to 25 MB each. For bigger zips, use the admin panel with an imgur.gg link.
+- Keep all the audio together under about 1 GB. That's GitHub Pages' site limit.
 
 ## Removing a station
 
