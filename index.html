@@ -252,7 +252,7 @@
   @media (max-width: 640px) {
     .logo { font-size: 18px; white-space: nowrap; }
     .topbar { gap: 8px; }
-    #pick { display: none; }
+    #pick, #pickZip, #reopen { display: none; }
     .list-btn { display: inline-block; grid-row: 2; grid-column: 2; justify-self: end; padding: 5px 12px; }
     .phone { top: 22vh !important; bottom: 8px; left: 8px; right: 8px; z-index: 8; }
     body:not(.sheet-open) .phone { transform: translateY(110%); opacity: 0; pointer-events: none; }
@@ -288,7 +288,10 @@
   <div class="counts" id="counts">Nothing loaded yet</div>
   <div class="spacer"></div>
   <button class="pill-btn" id="menuBtn" title="Show or hide the radio (R)">Radio <kbd>R</kbd></button>
+  <button class="pill-btn" id="reopen" hidden title="Load the zips you opened last time">Reopen my zips</button>
+  <button class="pill-btn" id="pickZip" title="Play zips from your computer without extracting them">Open zips</button>
   <button class="pill-btn" id="pick" title="Play audio folders from your computer">Add folder</button>
+  <input type="file" id="zipIn" accept=".zip,application/zip" multiple hidden>
   <button class="icon-btn" id="adminBtn" title="Admin">&#9881;</button>
   <input type="file" id="dir" webkitdirectory directory multiple hidden>
   <input type="file" id="customDir" webkitdirectory directory multiple hidden>
@@ -386,6 +389,7 @@
         <button class="btn" id="locZip">+ Station from zip</button>
       </div>
       <div class="local-chips" id="locChips"></div>
+      <div class="row2" style="justify-content:flex-start"><button class="btn" id="forgetZips">Forget my remembered zips</button></div>
     </div>
     <div class="row2 foot">
       <button class="btn" id="logout">Log out</button>
@@ -516,8 +520,152 @@ document.addEventListener("drop", async e => {
   }
   $("counts").textContent = "Reading folders...";
   for (const it of items) await walk(it);
-  addFiles(out);
+  const zips = out.filter(o => /\.zip$/i.test(o.file.name)).map(o => o.file);
+  if (zips.length) await addZips(zips);
+  addFiles(out.filter(o => !/\.zip$/i.test(o.file.name)));
 });
+
+
+/* ---------- play straight from zip files on this PC ---------- */
+// Reads the zip's table of contents, then pulls out each song only when it's played,
+// so even multi-GB zips open instantly and never get loaded into memory whole.
+const ZipReader = {
+  async u8(file, start, len) { return new Uint8Array(await file.slice(start, start + len).arrayBuffer()); },
+  async entries(file) {
+    const tailLen = Math.min(file.size, 65557 + 20);
+    const tail = await this.u8(file, file.size - tailLen, tailLen);
+    const dv = new DataView(tail.buffer);
+    let eocd = -1;
+    for (let i = tail.length - 22; i >= 0; i--) if (dv.getUint32(i, true) === 0x06054b50) { eocd = i; break; }
+    if (eocd < 0) throw new Error("not a zip file (or it's damaged)");
+    let count = dv.getUint16(eocd + 10, true), cdSize = dv.getUint32(eocd + 12, true), cdOff = dv.getUint32(eocd + 16, true);
+    // zip64 (very big zips)
+    if (eocd >= 20 && dv.getUint32(eocd - 20, true) === 0x07064b50) {
+      const z64off = Number(dv.getBigUint64(eocd - 20 + 8, true));
+      const z = new DataView((await this.u8(file, z64off, 56)).buffer);
+      if (z.getUint32(0, true) === 0x06064b50) {
+        count = Number(z.getBigUint64(32, true)); cdSize = Number(z.getBigUint64(40, true)); cdOff = Number(z.getBigUint64(48, true));
+      }
+    }
+    const cd = await this.u8(file, cdOff, cdSize);
+    const c = new DataView(cd.buffer);
+    const utf8 = new TextDecoder("utf-8"), latin = new TextDecoder("latin1");
+    const out = [];
+    let p = 0;
+    for (let n = 0; n < count && p + 46 <= cd.length; n++) {
+      if (c.getUint32(p, true) !== 0x02014b50) break;
+      const flags = c.getUint16(p + 8, true), method = c.getUint16(p + 10, true);
+      let comp = c.getUint32(p + 20, true), size = c.getUint32(p + 24, true);
+      const nameLen = c.getUint16(p + 28, true), extraLen = c.getUint16(p + 30, true), commentLen = c.getUint16(p + 32, true);
+      let local = c.getUint32(p + 42, true);
+      const nameBytes = cd.subarray(p + 46, p + 46 + nameLen);
+      const name = (flags & 0x800 ? utf8 : (/[\x80-\xff]/.test(latin.decode(nameBytes)) ? utf8 : latin)).decode(nameBytes);
+      let e = p + 46 + nameLen;
+      const eEnd = e + extraLen;
+      while (e + 4 <= eEnd) {
+        const id = c.getUint16(e, true), len = c.getUint16(e + 2, true);
+        if (id === 0x0001) {
+          let q = e + 4;
+          if (size === 0xffffffff) { size = Number(c.getBigUint64(q, true)); q += 8; }
+          if (comp === 0xffffffff) { comp = Number(c.getBigUint64(q, true)); q += 8; }
+          if (local === 0xffffffff) { local = Number(c.getBigUint64(q, true)); }
+        }
+        e += 4 + len;
+      }
+      if (!name.endsWith("/")) out.push({ name, method, comp, size, local, encrypted: !!(flags & 1) });
+      p = eEnd + commentLen;
+    }
+    return out;
+  },
+  async blob(file, ent, type) {
+    const h = new DataView((await this.u8(file, ent.local, 30)).buffer);
+    if (h.getUint32(0, true) !== 0x04034b50) throw new Error("damaged zip entry");
+    const start = ent.local + 30 + h.getUint16(26, true) + h.getUint16(28, true);
+    const raw = file.slice(start, start + ent.comp);
+    if (ent.method === 0) return raw.slice(0, raw.size, type);       // stored: read straight from disk
+    if (ent.method === 8) {                                          // deflated: unpack just this song
+      const stream = raw.stream().pipeThrough(new DecompressionStream("deflate-raw"));
+      return new Blob([await new Response(stream).arrayBuffer()], { type });
+    }
+    throw new Error("this zip uses a compression type the browser can't open (try re-zipping it normally)");
+  }
+};
+
+async function addZips(files) {
+  let total = 0;
+  for (const zf of files) {
+    $("counts").textContent = `Opening ${zf.name}...`;
+    try {
+      const root = zf.name.replace(/\.zip$/i, "");
+      const ents = (await ZipReader.entries(zf)).filter(e => AUDIO.test(e.name) && !e.encrypted && !/(^|\/)__MACOSX\//.test(e.name));
+      const entries = ents.map(e => {
+        const base = e.name.split("/").pop();
+        const type = MIME[base.split(".").pop().toLowerCase()] || "";
+        // a stand-in for a File: the real data is read from the zip when the song plays
+        const file = { name: base, size: e.size, lazy: () => ZipReader.blob(zf, e, type) };
+        return { file, path: root + "/" + e.name };
+      });
+      total += addFiles(entries);
+    } catch (err) {
+      alert(`Couldn't open ${zf.name}: ${err.message || err}`);
+    }
+  }
+  if (!total) renderAll();
+  return total;
+}
+
+// Remember picked zips between visits (Chrome / Edge only): we keep a handle, not a copy
+const ZipStore = {
+  ok: "showOpenFilePicker" in window,
+  db() {
+    return new Promise((res, rej) => {
+      const r = indexedDB.open("leonida-zips", 1);
+      r.onupgradeneeded = () => r.result.createObjectStore("h");
+      r.onsuccess = () => res(r.result); r.onerror = () => rej(r.error);
+    });
+  },
+  async all() {
+    try {
+      const db = await this.db();
+      return await new Promise(res => { const out = []; const t = db.transaction("h").objectStore("h").openCursor();
+        t.onsuccess = e => { const c = e.target.result; if (!c) return res(out); out.push(c.value); c.continue(); }; t.onerror = () => res(out); });
+    } catch { return []; }
+  },
+  async put(handle) { try { const db = await this.db(); db.transaction("h", "readwrite").objectStore("h").put(handle, handle.name); } catch {} },
+  async clear() { try { const db = await this.db(); db.transaction("h", "readwrite").objectStore("h").clear(); } catch {} }
+};
+async function pickZips() {
+  if (ZipStore.ok) {
+    try {
+      const handles = await showOpenFilePicker({ multiple: true, types: [{ description: "Zip files", accept: { "application/zip": [".zip"] } }] });
+      for (const h of handles) ZipStore.put(h);
+      await addZips(await Promise.all(handles.map(h => h.getFile())));
+      updateReopen();
+    } catch (err) { if (err.name !== "AbortError") $("zipIn").click(); }
+  } else $("zipIn").click();
+}
+let savedZips = [];
+async function updateReopen() {
+  savedZips = ZipStore.ok ? await ZipStore.all() : [];
+  const loaded = new Set([...seen].map(k => k.split("/")[0]));
+  const missing = savedZips.filter(h => !loaded.has(h.name.replace(/\.zip$/i, "")));
+  $("reopen").hidden = !missing.length;
+  $("reopen").textContent = `Reopen my zips (${missing.length})`;
+}
+$("reopen").onclick = async () => {
+  const files = [];
+  for (const h of savedZips) {
+    try {
+      if ((await h.queryPermission({ mode: "read" })) !== "granted" && (await h.requestPermission({ mode: "read" })) !== "granted") continue;
+      files.push(await h.getFile());
+    } catch {}
+  }
+  await addZips(files);
+  updateReopen();
+};
+$("forgetZips").onclick = async () => { await ZipStore.clear(); updateReopen(); };
+$("pickZip").onclick = pickZips;
+$("zipIn").onchange = e => { const f = [...e.target.files]; e.target.value = ""; addZips(f); };
 
 /* ---------- custom stations (saved in IndexedDB) ---------- */
 const DB = {
@@ -1187,11 +1335,20 @@ function shuffled(n) {
   return a;
 }
 
-function load(track, startAt) {
-  if (curUrl) URL.revokeObjectURL(curUrl);
-  curUrl = track.file ? URL.createObjectURL(track.file) : null;
+let loadSeq = 0;
+async function load(track, startAt) {
+  const seq = ++loadSeq;
   curTrack = track;
   $("err").textContent = "";
+  updateNowPlaying();
+  let blob = null;
+  if (track.file && track.file.lazy) {
+    try { blob = await track.file.lazy(); }
+    catch (err) { $("err").textContent = "Couldn't read that song from the zip: " + (err.message || err); setTimeout(() => { if (seq === loadSeq) step(1); }, 1200); return; }
+    if (seq !== loadSeq) return;   // you skipped ahead while it was unpacking
+  } else if (track.file) blob = track.file;
+  if (curUrl) URL.revokeObjectURL(curUrl);
+  curUrl = blob ? URL.createObjectURL(blob) : null;
   audio.src = curUrl || track.url;
   if (startAt === 0 && track.cat === "talk") startAt = store.get("pos:" + track.key, 0);
   audio.onloadedmetadata = () => {
@@ -1381,6 +1538,7 @@ document.addEventListener("keydown", e => {
 });
 
 renderAll();
+updateReopen();
 loadHosted();
 loadSavedCustom();
 </script>
