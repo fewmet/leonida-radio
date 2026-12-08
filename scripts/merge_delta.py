@@ -10,8 +10,8 @@ by_key = {(s.get("cat", "radio"), s["name"]): s for s in data["stations"]}
 for st in delta["stations"]:
     key = (st.get("cat", "radio"), st["name"])
     if key in by_key:
-        have = {t["url"] for t in by_key[key]["tracks"]}
-        by_key[key]["tracks"] += [t for t in st["tracks"] if t["url"] not in have]
+        have = {t.get("path") or t.get("url") for t in by_key[key]["tracks"]}
+        by_key[key]["tracks"] += [t for t in st["tracks"] if (t.get("path") or t.get("url")) not in have]
     else:
         data["stations"].append(st)
         by_key[key] = st

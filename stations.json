@@ -1,3 +1,15 @@
 {
- "stations": []
+ "stations": [
+  {
+   "name": "Test Tone",
+   "cat": "radio",
+   "tracks": [
+    {
+     "name": "Test tone",
+     "path": "media/radio/Test-Tone/tone.wav",
+     "size": 264644
+    }
+   ]
+  }
+ ]
 }

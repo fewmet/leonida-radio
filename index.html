@@ -4,149 +4,185 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Leonida Radio</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700&family=Oswald:wght@500;700&display=swap" rel="stylesheet">
 <style>
   :root {
-    --bg: #0d0b14;
-    --panel: #17131f;
-    --panel2: #201a2b;
+    --bg: #07060b;
+    --panel: #14111b;
+    --panel2: #1f1a29;
     --line: #2e2639;
-    --text: #f3eef8;
-    --dim: #a59bb3;
+    --text: #f6f1fa;
+    --dim: #a89db6;
     --pink: #ff4f8b;
     --orange: #ffb347;
     --teal: #2de2c7;
     --grad: linear-gradient(90deg, var(--pink), var(--orange));
+    --glass: rgba(10, 8, 16, .72);
+    --cond: "Oswald", "Bebas Neue", Impact, "Arial Narrow", sans-serif;
   }
   * { box-sizing: border-box; }
-  html, body { margin: 0; height: 100%; }
-  body {
-    background: radial-gradient(1200px 500px at 50% -10%, #3a1838 0%, transparent 60%), var(--bg);
-    color: var(--text);
-    font: 15px/1.4 "Segoe UI", system-ui, -apple-system, sans-serif;
-    display: flex; flex-direction: column;
-  }
+  html, body { margin: 0; height: 100%; overflow: hidden; }
+  body { background: var(--bg); color: var(--text); font: 15px/1.4 "Inter", "Segoe UI", system-ui, sans-serif; }
   button { font: inherit; color: inherit; cursor: pointer; }
-  header {
-    display: flex; align-items: center; gap: 16px; flex-wrap: wrap;
-    padding: 14px 22px; border-bottom: 1px solid var(--line);
-  }
-  .logo { font-weight: 900; font-size: 22px; letter-spacing: .5px; text-transform: uppercase; }
-  .logo span { background: var(--grad); -webkit-background-clip: text; background-clip: text; color: transparent; }
-  .counts { color: var(--dim); font-size: 13px; }
-  .spacer { flex: 1; }
   .btn {
     background: var(--panel2); border: 1px solid var(--line); border-radius: 999px;
     padding: 8px 16px; font-weight: 600;
   }
   .btn:hover { border-color: var(--pink); }
   .btn.primary { background: var(--grad); border: none; color: #1a0f18; }
-  nav { display: flex; gap: 6px; padding: 10px 22px 0; }
-  nav button {
-    background: none; border: none; padding: 10px 16px; font-weight: 700; color: var(--dim);
-    border-bottom: 3px solid transparent;
-  }
-  nav button.on { color: var(--text); border-image: var(--grad) 1; border-bottom: 3px solid; }
-  main { flex: 1; overflow: hidden; position: relative; }
-  .view { position: absolute; inset: 0; overflow: auto; padding: 20px 22px 30px; display: none; }
-  .view.on { display: block; }
+  .btn:disabled { opacity: .5; cursor: default; }
 
-  /* empty state */
-  .empty { max-width: 620px; margin: 40px auto; text-align: center; color: var(--dim); }
-  .empty h2 { color: var(--text); margin-bottom: 6px; }
-  .empty ol { text-align: left; display: inline-block; line-height: 1.8; }
-  .drop.over { outline: 2px dashed var(--pink); outline-offset: -12px; }
-
-  /* radio wheel */
-  .wheel-wrap { display: flex; justify-content: center; padding-top: 10px; }
-  .wheel { position: relative; width: min(84vw, 56vh, 560px); aspect-ratio: 1; }
-  .wheel::before {
-    content: ""; position: absolute; inset: 9%; border-radius: 50%;
-    background: radial-gradient(circle, #1d1726 55%, #120e19 100%);
-    border: 1px solid var(--line);
+  /* ---- the scene behind the menu: Leonida at dusk ---- */
+  .scene { position: fixed; inset: 0; overflow: hidden; z-index: 0; transition: filter .4s; }
+  body.menu-open .scene { filter: saturate(.7) brightness(.72) blur(2px); }
+  .sky { position: absolute; inset: 0; background: linear-gradient(180deg, #120a2a 0%, #3b1450 30%, #a72c6b 52%, #ff7a59 64%, #ffc27a 70%, #2a1238 70.2%, #120a22 100%); }
+  .sun {
+    position: absolute; left: 50%; top: 47%; width: min(46vw, 460px); aspect-ratio: 1; transform: translate(-50%, -50%);
+    border-radius: 50%; background: linear-gradient(180deg, #ffe39a 0%, #ff9d5c 55%, #ff4f8b 100%);
+    -webkit-mask: linear-gradient(180deg, #000 52%, transparent 52%, transparent 56%, #000 56%, #000 63%, transparent 63%, transparent 67%, #000 67%, #000 73%, transparent 73%, transparent 78%, #000 78%, #000 83%, transparent 83%, transparent 89%, #000 89%);
+            mask: linear-gradient(180deg, #000 52%, transparent 52%, transparent 56%, #000 56%, #000 63%, transparent 63%, transparent 67%, #000 67%, #000 73%, transparent 73%, transparent 78%, #000 78%, #000 83%, transparent 83%, transparent 89%, #000 89%);
+    filter: drop-shadow(0 0 60px #ff7a59aa);
   }
-  .st {
-    position: absolute; border-radius: 50%; border: 2px solid transparent;
+  .sea {
+    position: absolute; left: 0; right: 0; top: 70%; bottom: 0;
+    background: repeating-linear-gradient(180deg, rgba(255,140,120,.16) 0 2px, transparent 2px 14px), linear-gradient(180deg, #3a1442, #0d0718);
+    animation: waves 6s linear infinite;
+  }
+  @keyframes waves { to { background-position: 0 28px, 0 0; } }
+  .palms { position: absolute; bottom: 30%; width: 100%; height: 46%; }
+  .palms path { fill: #0b0613; }
+  .city { position: absolute; left: 0; right: 0; bottom: 30%; height: 9%; background: #0d0716;
+    clip-path: polygon(0 100%, 0 60%, 4% 60%, 4% 30%, 7% 30%, 7% 55%, 11% 55%, 11% 15%, 13% 15%, 13% 50%, 18% 50%, 18% 40%, 22% 40%, 22% 70%, 60% 70%, 60% 35%, 63% 35%, 63% 5%, 65% 5%, 65% 35%, 69% 35%, 69% 55%, 74% 55%, 74% 25%, 78% 25%, 78% 60%, 84% 60%, 84% 45%, 88% 45%, 88% 65%, 100% 65%, 100% 100%); }
+  .vignette { position: absolute; inset: 0; background: radial-gradient(ellipse at 50% 40%, transparent 45%, rgba(0,0,0,.65) 100%); }
+
+  /* ---- top bar ---- */
+  .topbar { position: fixed; top: 14px; left: 18px; right: 18px; display: flex; align-items: center; gap: 12px; z-index: 5; pointer-events: none; }
+  .topbar > * { pointer-events: auto; }
+  .logo { font-family: var(--cond); font-weight: 700; font-size: 22px; letter-spacing: 1.5px; text-transform: uppercase; text-shadow: 0 2px 12px #000; }
+  .logo span { background: var(--grad); -webkit-background-clip: text; background-clip: text; color: transparent; }
+  .counts { color: var(--dim); font-size: 12px; text-shadow: 0 1px 6px #000; }
+  .spacer { flex: 1; }
+  .icon-btn { background: var(--glass); border: 1px solid #ffffff22; border-radius: 50%; width: 38px; height: 38px; color: var(--text); backdrop-filter: blur(8px); }
+  .icon-btn:hover { border-color: var(--pink); }
+  .pill-btn { background: var(--glass); border: 1px solid #ffffff22; border-radius: 999px; padding: 8px 14px; font-weight: 600; font-size: 13px; backdrop-filter: blur(8px); }
+  .pill-btn:hover { border-color: var(--pink); }
+  kbd { font: 700 11px/1 var(--cond); letter-spacing: .5px; padding: 3px 6px; border-radius: 5px; background: #ffffff18; border: 1px solid #ffffff2a; }
+
+  /* ---- the radio menu that drops down from the top ---- */
+  .hud {
+    position: fixed; top: 62px; left: 50%; width: min(1040px, 96vw); z-index: 4;
+    transform: translate(-50%, 0); transition: transform .35s cubic-bezier(.2,.9,.25,1.1), opacity .25s;
+    background: var(--glass); backdrop-filter: blur(16px) saturate(1.2);
+    border: 1px solid #ffffff1c; border-radius: 22px; box-shadow: 0 20px 60px #000a;
+    padding: 12px 0 0;
+  }
+  body:not(.menu-open) .hud { transform: translate(-50%, -130%); opacity: 0; pointer-events: none; }
+  .hrow { display: grid; grid-template-columns: 118px 1fr; align-items: center; opacity: .45; transition: opacity .2s; }
+  .hrow.on { opacity: 1; }
+  .hrow + .hrow { border-top: 1px solid #ffffff10; }
+  .hlabel { font: 700 15px var(--cond); letter-spacing: 2.5px; text-transform: uppercase; padding-left: 22px; color: var(--dim); }
+  .hrow.on .hlabel { color: var(--text); }
+  .hrow.on .hlabel::before { content: ""; display: inline-block; width: 4px; height: 14px; margin-right: 8px; background: var(--grad); border-radius: 2px; vertical-align: -1px; }
+  .car {
+    display: flex; gap: 14px; overflow-x: auto; padding: 14px 40px; scroll-behavior: smooth; scrollbar-width: none;
+    -webkit-mask: linear-gradient(90deg, transparent, #000 6%, #000 94%, transparent); mask: linear-gradient(90deg, transparent, #000 6%, #000 94%, transparent);
+  }
+  .car::-webkit-scrollbar { display: none; }
+  .tile {
+    flex: 0 0 auto; width: 74px; height: 74px; border-radius: 20px; border: none; position: relative;
     display: flex; align-items: center; justify-content: center; text-align: center;
-    font-weight: 900; transform: translate(-50%, -50%); transition: transform .12s, box-shadow .12s;
-    background: var(--c); color: #120d16; line-height: 1;
+    font: 700 21px/1 var(--cond); letter-spacing: .5px; color: #fff; text-shadow: 0 2px 6px #0007;
+    background: linear-gradient(145deg, hsl(var(--h) 85% 62%), hsl(calc(var(--h) + 40) 80% 38%));
+    box-shadow: inset 0 0 0 1px #ffffff30, 0 6px 16px #0006; transition: transform .18s, box-shadow .18s;
   }
-  .st:hover { transform: translate(-50%, -50%) scale(1.12); }
-  .st.on { border-color: #fff; box-shadow: 0 0 0 4px var(--c), 0 0 30px var(--c); }
-  .center {
-    position: absolute; inset: 27%; display: flex; flex-direction: column;
-    align-items: center; justify-content: center; text-align: center; gap: 6px; pointer-events: none;
+  .tile small { position: absolute; bottom: 6px; left: 0; right: 0; font: 600 9px var(--cond); letter-spacing: 1px; opacity: .85; overflow: hidden; white-space: nowrap; text-overflow: ellipsis; padding: 0 6px; }
+  .tile:hover { transform: scale(1.06); }
+  .tile.sel { transform: scale(1.2); box-shadow: 0 0 0 3px #fff, 0 0 28px hsl(var(--h) 90% 60% / .8); z-index: 1; }
+  .hrow:not(.on) .tile.sel { box-shadow: 0 0 0 2px #ffffff99; transform: scale(1.08); }
+  .tile.off { --h: 260; background: #24202c; font-size: 26px; }
+  .tile.custom::after { content: "★"; position: absolute; top: -5px; right: -5px; width: 18px; height: 18px; border-radius: 50%; background: var(--teal); color: #07060b; font-size: 11px; display: flex; align-items: center; justify-content: center; text-shadow: none; }
+  .eq { position: absolute; top: 7px; left: 8px; display: flex; gap: 2px; align-items: flex-end; height: 12px; }
+  .eq i { width: 3px; background: #fff; border-radius: 1px; animation: eq .9s ease-in-out infinite; }
+  .eq i:nth-child(2) { animation-delay: -.3s; } .eq i:nth-child(3) { animation-delay: -.6s; }
+  .paused .eq i { animation-play-state: paused; }
+  @keyframes eq { 0%, 100% { height: 3px; } 50% { height: 12px; } }
+  .car .none { color: var(--dim); font-size: 14px; padding: 26px 0; }
+  .caption {
+    display: grid; grid-template-columns: 1fr auto; gap: 4px 16px; align-items: end;
+    padding: 14px 24px 14px; border-top: 1px solid #ffffff14; background: linear-gradient(180deg, #ffffff08, transparent);
+    border-radius: 0 0 22px 22px;
   }
-  .center .name { font-size: clamp(18px, 3vw, 28px); font-weight: 900; text-transform: uppercase; }
-  .center .now { color: var(--dim); font-size: 13px; max-width: 100%; overflow: hidden; text-overflow: ellipsis; }
-  .center .hint { color: var(--dim); font-size: 12px; opacity: .7; }
+  .cap-name { font: 700 clamp(24px, 3.4vw, 36px)/1 var(--cond); letter-spacing: 1.5px; text-transform: uppercase; }
+  .cap-sub { grid-column: 1; color: var(--dim); font-size: 14px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .cap-sub b { color: var(--text); font-weight: 600; }
+  .cap-state { grid-row: 1; grid-column: 2; justify-self: end; font: 700 13px var(--cond); letter-spacing: 2px; padding: 4px 10px; border-radius: 6px; background: #ffffff14; color: var(--dim); }
+  .cap-state.live { background: var(--pink); color: #fff; }
+  .hints { grid-column: 2; display: flex; gap: 10px; align-items: center; color: var(--dim); font-size: 12px; white-space: nowrap; }
 
-  /* lists */
-  .lib { display: grid; grid-template-columns: 260px 1fr; gap: 18px; height: 100%; }
-  .groups, .tracks { background: var(--panel); border: 1px solid var(--line); border-radius: 14px; overflow: auto; }
-  .groups button {
-    display: flex; justify-content: space-between; gap: 8px; width: 100%; text-align: left;
-    background: none; border: none; padding: 10px 14px; border-bottom: 1px solid var(--line);
+  /* ---- phone with the song / episode list ---- */
+  .phone {
+    position: fixed; right: max(18px, calc(50vw - 520px)); bottom: 18px; z-index: 3;
+    width: 300px; top: var(--phone-top, 50vh);
+    background: #0c0a12; border-radius: 38px; border: 8px solid #1d1a24; box-shadow: 0 0 0 1px #ffffff22, 0 30px 60px #000c;
+    display: flex; flex-direction: column; overflow: hidden; transition: transform .35s, opacity .25s;
   }
-  .groups button:hover { background: var(--panel2); }
-  .groups button.on { background: var(--panel2); box-shadow: inset 3px 0 0 var(--pink); }
-  .groups small { color: var(--dim); }
-  .tracks-head {
-    position: sticky; top: 0; background: var(--panel); z-index: 1;
-    display: flex; gap: 10px; align-items: center; padding: 12px 14px; border-bottom: 1px solid var(--line);
-  }
-  .tracks-head h3 { margin: 0; flex: 1; font-size: 17px; }
-  .search {
-    background: var(--panel2); border: 1px solid var(--line); border-radius: 999px;
-    color: var(--text); padding: 7px 14px; width: 220px; font: inherit;
-  }
-  .row {
-    display: grid; grid-template-columns: 34px 1fr auto; gap: 10px; align-items: center;
-    padding: 8px 14px; border-bottom: 1px solid #221c2c; cursor: pointer;
-  }
-  .row:hover { background: var(--panel2); }
-  .row.on { color: var(--teal); }
-  .row .n { color: var(--dim); font-size: 12px; text-align: right; }
-  .row .sub { color: var(--dim); font-size: 12px; }
-  .row .t { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .phone.hide { transform: translateY(40px); opacity: 0; pointer-events: none; }
+  .phone::before { content: ""; position: absolute; top: 8px; left: 50%; width: 80px; height: 20px; transform: translateX(-50%); background: #000; border-radius: 12px; }
+  .ph-head { padding: 38px 18px 10px; position: relative; }
+  .ph-close, .list-btn { display: none; }
+  .ph-kind { font: 700 11px var(--cond); letter-spacing: 2px; color: var(--pink); text-transform: uppercase; }
+  .ph-title { font: 700 22px/1.1 var(--cond); text-transform: uppercase; letter-spacing: 1px; margin: 2px 0 8px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .ph-search { width: 100%; background: #1b1724; border: 1px solid #2b2536; border-radius: 12px; color: var(--text); padding: 8px 12px; font: inherit; font-size: 13px; }
+  .ph-list { flex: 1; overflow: auto; padding: 4px 8px 16px; scrollbar-width: thin; }
+  .ph-row { display: grid; grid-template-columns: 26px 1fr; gap: 6px; align-items: center; padding: 9px 8px; border-radius: 12px; cursor: pointer; }
+  .ph-row:hover { background: #1b1724; }
+  .ph-row.on { background: #2a1e33; color: var(--teal); }
+  .ph-row .n { color: var(--dim); font-size: 11px; text-align: right; }
+  .ph-row .t { font-size: 14px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .ph-row .s { grid-column: 2; color: var(--dim); font-size: 11px; }
+  .ph-actions { display: flex; gap: 6px; padding: 0 18px 8px; }
+  .ph-actions .btn { padding: 6px 12px; font-size: 12px; }
 
-  /* player bar */
+  /* ---- now playing card ---- */
   .player {
-    display: grid; grid-template-columns: minmax(180px, 1fr) auto minmax(180px, 1fr); gap: 18px;
-    align-items: center; padding: 12px 22px; background: #110e18; border-top: 1px solid var(--line);
+    position: fixed; left: max(18px, calc(50vw - 520px)); bottom: 18px; z-index: 3; width: min(430px, calc(100vw - 36px));
+    background: var(--glass); backdrop-filter: blur(14px); border: 1px solid #ffffff1c; border-radius: 20px;
+    padding: 14px 16px; display: flex; flex-direction: column; gap: 8px; box-shadow: 0 16px 40px #0009;
   }
+  .np { display: flex; gap: 12px; align-items: center; min-width: 0; }
+  .np-art { flex: 0 0 52px; height: 52px; border-radius: 14px; display: flex; align-items: center; justify-content: center; font: 700 17px var(--cond); background: linear-gradient(145deg, hsl(var(--h, 330) 85% 62%), hsl(calc(var(--h, 330) + 40) 80% 38%)); }
+  .np-text { min-width: 0; }
   .np-title { font-weight: 700; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
   .np-sub { color: var(--dim); font-size: 13px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-  .controls { display: flex; flex-direction: column; align-items: center; gap: 6px; }
-  .ctl { display: flex; gap: 10px; align-items: center; }
-  .ctl button { background: none; border: none; font-size: 18px; width: 38px; height: 38px; border-radius: 50%; }
-  .ctl button:hover { background: var(--panel2); }
-  .ctl .pp { background: var(--grad); color: #160d14; font-size: 18px; width: 46px; height: 46px; }
-  .ctl .tog { font-size: 13px; width: auto; padding: 0 10px; border-radius: 999px; color: var(--dim); }
-  .ctl .tog.on { color: var(--teal); }
-  .seek { display: flex; align-items: center; gap: 8px; font-size: 12px; color: var(--dim); width: min(520px, 46vw); }
-  input[type=range] { accent-color: var(--pink); width: 100%; }
-  .vol { display: flex; justify-content: flex-end; align-items: center; gap: 8px; color: var(--dim); }
-  .vol input { width: 120px; }
   .live { color: var(--pink); font-weight: 800; font-size: 11px; letter-spacing: 1px; }
+  .ctl { display: flex; gap: 6px; align-items: center; }
+  .ctl button { background: none; border: none; font-size: 16px; width: 36px; height: 36px; border-radius: 50%; }
+  .ctl button:hover { background: #ffffff14; }
+  .ctl .pp { background: var(--grad); color: #160d14; width: 42px; height: 42px; }
+  .ctl .tog { font-size: 12px; width: auto; padding: 0 10px; border-radius: 999px; color: var(--dim); }
+  .ctl .tog.on { color: var(--teal); }
+  .ctl .vol { margin-left: auto; display: flex; align-items: center; gap: 6px; color: var(--dim); font-size: 12px; }
+  .ctl .vol input { width: 80px; }
+  .seek { display: flex; align-items: center; gap: 8px; font-size: 11px; color: var(--dim); }
+  input[type=range] { accent-color: var(--pink); width: 100%; }
   .err { color: var(--orange); font-size: 12px; }
-  .radio-tools {
-    display: flex; flex-wrap: wrap; align-items: center; gap: 8px;
-    max-width: 900px; margin: 0 auto 6px; padding: 10px 14px;
-    background: var(--panel); border: 1px solid var(--line); border-radius: 14px;
+  .toast {
+    position: fixed; top: 64px; right: 18px; z-index: 6; max-width: 340px; padding: 12px 16px; border-radius: 14px;
+    background: var(--glass); backdrop-filter: blur(12px); border: 1px solid #ffffff1c; border-left: 4px solid var(--pink);
+    transform: translateX(calc(100% + 40px)); transition: transform .35s; pointer-events: none;
   }
-  .radio-tools .lbl { font-weight: 800; margin-right: 4px; }
-  .radio-tools .note { color: var(--dim); font-size: 12px; flex-basis: 100%; }
+  .toast.on { transform: none; }
+  .toast b { display: block; font: 700 16px var(--cond); letter-spacing: 1px; text-transform: uppercase; }
+  .toast span { color: var(--dim); font-size: 13px; }
+  .drop.over::after { content: "Drop folders to play them"; position: fixed; inset: 12px; z-index: 40; border: 3px dashed var(--pink); border-radius: 24px; display: flex; align-items: center; justify-content: center; font: 700 28px var(--cond); letter-spacing: 2px; background: #0008; }
   .chip {
     display: inline-flex; align-items: center; gap: 6px; padding: 4px 6px 4px 12px;
     border-radius: 999px; background: var(--panel2); border: 1px solid var(--line); font-size: 13px;
   }
   .chip button { background: none; border: none; color: var(--dim); width: 22px; height: 22px; border-radius: 50%; }
   .chip button:hover { color: var(--pink); background: #2b2236; }
-  .st.custom::after {
-    content: "★"; position: absolute; top: -4px; right: -4px; font-size: 12px;
-    background: var(--teal); color: #0d0b14; border-radius: 50%; width: 18px; height: 18px;
-    display: flex; align-items: center; justify-content: center;
-  }
+  .local-chips { display: flex; flex-wrap: wrap; gap: 6px; }
   .modal-bg { position: fixed; inset: 0; background: #0009; display: none; align-items: center; justify-content: center; z-index: 50; }
   .modal-bg.on { display: flex; }
   .modal {
@@ -187,7 +223,8 @@
   .atabs button { background: none; border: none; padding: 8px 14px; font-weight: 700; color: var(--dim); border-bottom: 3px solid transparent; }
   .atabs button.on { color: var(--text); border-bottom-color: var(--pink); }
   #atAdd, #atEdit { display: flex; flex-direction: column; gap: 12px; min-height: 0; }
-  #atAdd[hidden], #atEdit[hidden] { display: none; }
+  #atLocal { display: flex; flex-direction: column; gap: 12px; }
+  #atAdd[hidden], #atEdit[hidden], #atLocal[hidden] { display: none; }
   .modal select {
     background: var(--panel2); border: 1px solid var(--line); border-radius: 10px;
     color: var(--text); padding: 9px 12px; font: inherit;
@@ -205,35 +242,82 @@
   .row2.foot { border-top: 1px solid var(--line); padding-top: 12px; }
   .icon-btn { background: none; border: 1px solid var(--line); border-radius: 50%; width: 36px; height: 36px; color: var(--dim); }
   .icon-btn:hover { color: var(--text); border-color: var(--pink); }
-  @media (max-width: 760px) {
-    .lib { grid-template-columns: 1fr; height: auto; }
-    .groups { max-height: 200px; }
-    .player { grid-template-columns: 1fr; }
-    .vol { justify-content: center; }
+  @media (max-width: 900px) {
+    .phone { right: 12px; left: 12px; width: auto; bottom: 178px; border-radius: 24px; border-width: 1px; }
+    .phone::before { display: none; }
+    .ph-head { padding-top: 14px; }
+    .player { left: 12px; right: 12px; width: auto; bottom: 12px; }
+    .hints { display: none; }
+  }
+  @media (max-width: 640px) {
+    .logo { font-size: 18px; white-space: nowrap; }
+    .topbar { gap: 8px; }
+    #pick { display: none; }
+    .list-btn { display: inline-block; grid-row: 2; grid-column: 2; justify-self: end; padding: 5px 12px; }
+    .phone { top: 22vh !important; bottom: 8px; left: 8px; right: 8px; z-index: 8; }
+    body:not(.sheet-open) .phone { transform: translateY(110%); opacity: 0; pointer-events: none; }
+    .ph-close { display: block; position: absolute; top: 10px; right: 12px; background: #ffffff14; border: none; border-radius: 50%; width: 32px; height: 32px; font-size: 20px; }
+    .hrow { grid-template-columns: 1fr; }
+    .hlabel { padding: 6px 0 0 16px; font-size: 13px; }
+    .car { padding: 12px 24px 16px; gap: 10px; }
+    .tile { width: 58px; height: 58px; border-radius: 16px; font-size: 17px; }
+    .caption { padding: 10px 16px; }
+    .counts { display: none; }
   }
 </style>
 </head>
 <body class="drop">
-<header>
+<div class="scene" aria-hidden="true">
+  <div class="sky"></div>
+  <div class="sun"></div>
+  <div class="city"></div>
+  <svg class="palms" viewBox="0 0 1000 400" preserveAspectRatio="xMidYMax slice">
+    <path d="M118 400 C122 300 128 220 150 150 L156 152 C136 222 132 300 130 400 Z"/>
+    <path d="M152 150 C120 120 80 118 40 140 C82 126 118 134 150 158 Z M152 150 C130 110 100 90 60 92 C100 104 128 124 148 156 Z M152 150 C170 112 200 96 240 100 C204 108 176 126 156 158 Z M152 150 C184 132 222 134 258 160 C220 146 186 148 156 160 Z M152 150 C150 116 160 90 180 70 C168 96 160 120 158 154 Z"/>
+    <path d="M846 400 C844 290 836 200 810 120 L816 118 C842 198 854 290 858 400 Z"/>
+    <path d="M812 120 C780 92 740 90 700 112 C742 98 778 106 810 130 Z M812 120 C792 80 762 62 722 64 C762 76 790 96 808 126 Z M812 120 C832 84 862 70 902 76 C866 82 838 98 816 128 Z M812 120 C846 104 884 108 918 134 C880 120 846 120 816 132 Z M812 120 C812 86 824 62 846 44 C832 68 822 92 818 124 Z"/>
+    <path d="M930 400 C930 330 926 280 912 236 L918 234 C932 278 940 330 942 400 Z"/>
+    <path d="M914 236 C894 216 866 214 842 230 C868 222 892 226 912 244 Z M914 236 C930 214 956 208 984 214 C958 218 936 230 918 246 Z M914 236 C912 212 920 194 936 180 C926 198 920 216 918 240 Z"/>
+  </svg>
+  <div class="sea"></div>
+  <div class="vignette"></div>
+</div>
+
+<div class="topbar">
   <div class="logo"><span>Leonida</span> Radio</div>
   <div class="counts" id="counts">Nothing loaded yet</div>
   <div class="spacer"></div>
-  <button class="btn primary" id="pick">Add folder</button>
+  <button class="pill-btn" id="menuBtn" title="Show or hide the radio (R)">Radio <kbd>R</kbd></button>
+  <button class="pill-btn" id="pick" title="Play audio folders from your computer">Add folder</button>
   <button class="icon-btn" id="adminBtn" title="Admin">&#9881;</button>
   <input type="file" id="dir" webkitdirectory directory multiple hidden>
   <input type="file" id="customDir" webkitdirectory directory multiple hidden>
   <input type="file" id="customZip" accept=".zip,application/zip" multiple hidden>
-</header>
-<nav>
-  <button data-v="radio" class="on">Radio</button>
-  <button data-v="music">Music</button>
-  <button data-v="talk">Podcasts & talk</button>
-</nav>
-<main>
-  <section class="view on" id="v-radio"></section>
-  <section class="view" id="v-music"></section>
-  <section class="view" id="v-talk"></section>
-</main>
+</div>
+
+<section class="hud" id="hud" aria-label="Radio menu">
+  <div id="hudRows"></div>
+  <div class="caption">
+    <div class="cap-name" id="capName">Radio</div>
+    <div class="cap-state" id="capState">OFF</div>
+    <div class="cap-sub" id="capSub"></div>
+    <button class="pill-btn list-btn" id="listBtn">&#9776; List</button>
+    <div class="hints"><kbd>Q</kbd><kbd>E</kbd> change <kbd>&uarr;</kbd><kbd>&darr;</kbd> rows <kbd>Enter</kbd> play <kbd>Space</kbd> pause</div>
+  </div>
+</section>
+
+<aside class="phone hide" id="phone">
+  <div class="ph-head">
+    <button class="ph-close" id="phClose" title="Close">&times;</button>
+    <div class="ph-kind" id="phKind"></div>
+    <div class="ph-title" id="phTitle"></div>
+    <input class="ph-search" id="phSearch" placeholder="Search">
+  </div>
+  <div class="ph-actions" id="phActions"></div>
+  <div class="ph-list" id="phList"></div>
+</aside>
+
+<div class="toast" id="toast"><b id="toastTitle"></b><span id="toastSub"></span></div>
 <div class="modal-bg" id="adminBg">
   <div class="modal" id="adminLogin">
     <h2>Admin login</h2>
@@ -250,6 +334,7 @@
     <div class="atabs">
       <button data-at="add" class="on">Upload</button>
       <button data-at="edit">Edit</button>
+      <button data-at="local">This browser</button>
     </div>
     <div id="atAdd">
     <label>Upload to</label>
@@ -296,6 +381,14 @@
         <button class="btn primary" id="edSave">Save for everyone</button>
       </div>
     </div>
+    <div id="atLocal" hidden>
+      <div class="status">Stations you add here play only in this browser (they aren't uploaded). Same layout as your zips: a folder of audio files is one station, a folder of folders makes one station per folder.</div>
+      <div class="row2" style="justify-content:flex-start">
+        <button class="btn" id="locDir">+ Station from folder</button>
+        <button class="btn" id="locZip">+ Station from zip</button>
+      </div>
+      <div class="local-chips" id="locChips"></div>
+    </div>
     <div class="row2 foot">
       <button class="btn" id="logout">Log out</button>
       <button class="btn" data-close>Close</button>
@@ -303,28 +396,27 @@
   </div>
 </div>
 <footer class="player">
-  <div>
-    <div class="np-title" id="npTitle">Not playing</div>
-    <div class="np-sub" id="npSub">Pick a station or a track</div>
-  </div>
-  <div class="controls">
-    <div class="ctl">
-      <button class="tog" id="shuf" title="Shuffle (lists)">Shuffle</button>
-      <button id="prev" title="Previous">&#9198;</button>
-      <button class="pp" id="pp" title="Play / pause (space)">&#9654;</button>
-      <button id="next" title="Next">&#9197;</button>
-      <button class="tog on" id="fx" title="Tuning static when you switch stations">Static</button>
-    </div>
-    <div class="seek">
-      <span id="cur">0:00</span>
-      <input type="range" id="seek" min="0" max="1000" value="0">
-      <span id="dur">0:00</span>
+  <div class="np">
+    <div class="np-art" id="npArt">&#9835;</div>
+    <div class="np-text">
+      <div class="np-title" id="npTitle">Radio off</div>
+      <div class="np-sub" id="npSub">Pick a station up top</div>
     </div>
   </div>
-  <div class="vol">
-    <span id="err" class="err"></span>
-    <span>Vol</span><input type="range" id="vol" min="0" max="1" step="0.01" value="0.8">
+  <div class="seek">
+    <span id="cur">0:00</span>
+    <input type="range" id="seek" min="0" max="1000" value="0">
+    <span id="dur">0:00</span>
   </div>
+  <div class="ctl">
+    <button id="prev" title="Previous (Shift + Left)">&#9198;</button>
+    <button class="pp" id="pp" title="Play / pause (Space)">&#9654;</button>
+    <button id="next" title="Next (Shift + Right)">&#9197;</button>
+    <button class="tog" id="shuf" title="Shuffle music and episodes">Shuffle</button>
+    <button class="tog on" id="fx" title="Tuning static when you switch stations">Static</button>
+    <span class="vol"><input type="range" id="vol" min="0" max="1" step="0.01" value="0.8" title="Volume"></span>
+  </div>
+  <span id="err" class="err"></span>
 </footer>
 
 <script src="https://cdnjs.cloudflare.com/ajax/libs/jszip/3.10.1/jszip.min.js"></script>
@@ -877,6 +969,8 @@ function setAdminTab(t) {
   document.querySelectorAll(".atabs button").forEach(b => b.classList.toggle("on", b.dataset.at === t));
   $("atAdd").hidden = t !== "add";
   $("atEdit").hidden = t !== "edit";
+  $("atLocal").hidden = t !== "local";
+  if (t === "local") renderLocal();
 
   if (t === "edit") edOpen();
 }
@@ -885,129 +979,207 @@ document.querySelectorAll(".atabs button").forEach(b => b.onclick = () => {
   setAdminTab(b.dataset.at);
 });
 
-/* ---------- rendering ---------- */
+function renderLocal() {
+  const customs = [...CATS.radio.values()].filter(s => s.custom);
+  $("locChips").innerHTML = customs.length
+    ? customs.map(s => `<span class="chip">${esc(s.name)} <small>${s.tracks.length}</small><button title="Remove ${esc(s.name)}" data-rm="${esc(s.name)}">&times;</button></span>`).join("")
+    : `<span class="status">No stations saved in this browser.</span>`;
+  $("locChips").querySelectorAll("[data-rm]").forEach(b => b.onclick = () => removeCustom(b.dataset.rm));
+}
+$("locDir").onclick = () => $("customDir").click();
+$("locZip").onclick = () => $("customZip").click();
+
+/* ---------- rendering: GTA-style radio menu ---------- */
 function hue(s) { let h = 0; for (const c of s) h = (h * 31 + c.charCodeAt(0)) % 360; return h; }
 function initials(s) {
   const w = s.replace(/[^\p{L}\p{N}\s]/gu, " ").split(/\s+/).filter(Boolean);
   if (!w.length) return "?";
-  if (w.length === 1) return w[0].slice(0, 3).toUpperCase();
+  if (w.length === 1) return w[0].slice(0, 4).toUpperCase();
   return w.slice(0, 3).map(x => x[0]).join("").toUpperCase();
 }
-function esc(s) { return s.replace(/[&<>"]/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c])); }
+function esc(s) { return String(s).replace(/[&<>"]/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c])); }
+const byName = (a, b) => a.name.localeCompare(b.name, undefined, { numeric: true });
 
-function emptyState(what) {
-  return `<div class="empty">
-    <h2>No ${what} loaded</h2>
-    <p>Unzip Radio.zip, Music.zip and Podcasts and talk.zip first (right-click, Extract All). Then:</p>
-    <ol>
-      <li>Click <b>Add folder</b> and pick a folder you extracted, or the folder that holds all of them.</li>
-      <li>Or drag the extracted folders onto this page.</li>
-    </ol>
-    <p>Nothing gets uploaded. The page plays the files straight from your PC.</p>
-  </div>`;
+const ROWS = [
+  { id: "radio", label: "Radio", kind: "Radio station" },
+  { id: "talk", label: "On Demand", kind: "Podcast & talk" },
+  { id: "music", label: "Music", kind: "Music" }
+];
+const UI = { row: "radio", sel: { radio: 0, talk: 0, music: 0 }, menu: store.get("menu", true), q: "" };
+
+function rowItems(id) {
+  const list = [...CATS[id].values()].sort(byName);
+  return id === "radio" ? [{ off: true, name: "Radio off" }, ...list] : list;
+}
+function visibleRows() { return ROWS.filter(r => r.id === "radio" || CATS[r.id].size); }
+function selItem(id = UI.row) {
+  const items = rowItems(id);
+  UI.sel[id] = Math.max(0, Math.min(UI.sel[id], items.length - 1));
+  return items[UI.sel[id]];
+}
+function playingGroup() {
+  if (!mode || !curTrack) return null;
+  return mode.type === "radio" ? mode.st : CATS[curTrack.cat] && CATS[curTrack.cat].get(curTrack.group);
 }
 
 function renderAll() {
   const n = c => [...CATS[c].values()].reduce((a, g) => a + g.tracks.length, 0);
-  const total = n("radio") + n("music") + n("talk");
-  $("counts").textContent = total
-    ? `${CATS.radio.size} stations · ${n("music")} songs · ${n("talk")} talk & podcast files`
-    : "Nothing loaded yet";
-  renderRadio();
-  renderList("music");
-  renderList("talk");
+  const parts = [];
+  if (CATS.radio.size) parts.push(`${CATS.radio.size} station${CATS.radio.size > 1 ? "s" : ""}`);
+  if (CATS.talk.size) parts.push(`${CATS.talk.size} show${CATS.talk.size > 1 ? "s" : ""}`);
+  if (n("music")) parts.push(`${n("music")} songs`);
+  $("counts").textContent = parts.join(" · ");
+  if (!visibleRows().some(r => r.id === UI.row)) UI.row = "radio";
+  if (!$("atLocal").hidden) renderLocal();
+  renderHud();
 }
 
-function renderRadio() {
-  const v = $("v-radio");
-  const stations = [...CATS.radio.values()];
-  const customs = stations.filter(s => s.custom);
-  const tools = `<div class="radio-tools">
-    <span class="lbl">Custom stations</span>
-    <button class="btn" data-add="dir">+ From folder</button>
-    <button class="btn" data-add="zip">+ From zip</button>
-    ${customs.map(s => `<span class="chip">${esc(s.name)} <small>${s.tracks.length}</small><button title="Remove ${esc(s.name)}" data-rm="${esc(s.name)}">&times;</button></span>`).join("")}
-    <span class="note">Same layout as Radio.zip: a folder of audio files is one station, and a folder of folders adds one station per subfolder. Stations you add here are saved in this browser only.</span>
-  </div>`;
-  const bindTools = () => {
-    v.querySelector("[data-add=dir]").onclick = () => $("customDir").click();
-    v.querySelector("[data-add=zip]").onclick = () => $("customZip").click();
-    v.querySelectorAll("[data-rm]").forEach(b => b.onclick = () => removeCustom(b.dataset.rm));
-  };
-  const admin = !!store.get("token", "");
-  const bar = admin ? tools : "";
-  const bind = () => { if (admin) bindTools(); };
-  if (!stations.length) { v.innerHTML = bar + (admin ? emptyState("radio stations") : `<div class="empty"><h2>No stations yet</h2><p>Check back soon.</p></div>`); bind(); return; }
-  const cur = mode && mode.type === "radio" ? mode.st : null;
-  v.innerHTML = bar + `<div class="wheel-wrap"><div class="wheel" id="wheel">
-    <div class="center">
-      <div class="name" id="cName">${cur ? esc(cur.name) : "Radio off"}</div>
-      <div class="now" id="cNow">${cur && curTrack ? esc(curTrack.name) : "Pick a station"}</div>
-      <div class="hint">Q / E to switch stations · Space to pause</div>
-    </div></div></div>`;
-  bind();
-  const wheel = $("wheel");
-  const place = () => {
-    wheel.querySelectorAll(".st").forEach(b => b.remove());
-    const size = wheel.clientWidth;
-    const r = size * 0.41;
-    const n = stations.length;
-    const d = Math.max(40, Math.min(96, (2 * Math.PI * r / n) * 0.78));
-    stations.forEach((st, i) => {
-      const a = (-90 + i * 360 / n) * Math.PI / 180;
-      const b = document.createElement("button");
-      b.className = "st" + (cur === st ? " on" : "") + (st.custom ? " custom" : "");
-      b.style.cssText = `--c:hsl(${hue(st.name)} 85% 62%);width:${d}px;height:${d}px;left:${size / 2 + r * Math.cos(a)}px;top:${size / 2 + r * Math.sin(a)}px;font-size:${d * 0.28}px`;
-      b.textContent = initials(st.name);
-      b.title = `${st.name} (${st.tracks.length} files${st.custom ? ", custom" : ""})`;
-      b.onmouseenter = () => { $("cName").textContent = st.name; };
-      b.onmouseleave = () => { const c = mode && mode.type === "radio" ? mode.st : null; $("cName").textContent = c ? c.name : "Radio off"; };
-      b.onclick = () => (cur === st && !audio.paused) ? audio.pause() : tuneIn(st);
-      wheel.appendChild(b);
-    });
-  };
-  place();
-  new ResizeObserver(place).observe(wheel);
-}
-
-function renderList(cat) {
-  const v = $("v-" + cat);
-  const groups = [...CATS[cat].values()].sort((a, b) => a.name.localeCompare(b.name, undefined, { numeric: true }));
-  if (!groups.length) { v.innerHTML = store.get("token", "") ? emptyState(cat === "talk" ? "podcasts or talk" : "music") : `<div class="empty"><h2>Nothing here yet</h2><p>Check back soon.</p></div>`; return; }
-  if (!selGroup[cat] || !CATS[cat].has(selGroup[cat])) selGroup[cat] = groups[0].name;
-  const q = query[cat].toLowerCase();
-  const list = q
-    ? groups.flatMap(g => g.tracks).filter(t => (t.name + " " + t.group).toLowerCase().includes(q))
-    : CATS[cat].get(selGroup[cat]).tracks;
-  const title = q ? `Results for "${esc(query[cat])}"` : esc(selGroup[cat]);
-  v.innerHTML = `<div class="lib">
-    <div class="groups">${groups.map(g =>
-      `<button data-g="${esc(g.name)}" class="${!q && g.name === selGroup[cat] ? "on" : ""}"><span>${esc(g.name)}</span><small>${g.tracks.length}</small></button>`).join("")}</div>
-    <div class="tracks">
-      <div class="tracks-head">
-        <h3>${title}</h3>
-        <input class="search" placeholder="Search ${cat === "talk" ? "episodes" : "songs"}" value="${esc(query[cat])}">
-        <button class="btn" data-act="play">Play all</button>
-      </div>
-      ${list.map((t, i) => `<div class="row ${curTrack === t ? "on" : ""}" data-i="${i}">
-          <span class="n">${i + 1}</span>
-          <div class="t">${esc(t.name)}${q ? `<div class="sub">${esc(t.group)}</div>` : ""}</div>
-          <span class="sub">${t.size ? (t.size / 1048576).toFixed(1) + " MB" : ""}</span>
-        </div>`).join("")}
-    </div></div>`;
-  v.querySelectorAll(".groups button").forEach(b => b.onclick = () => {
-    selGroup[cat] = b.dataset.g; query[cat] = ""; renderList(cat);
+function renderHud() {
+  document.body.classList.toggle("menu-open", UI.menu);
+  $("menuBtn").classList.toggle("on", UI.menu);
+  const playing = playingGroup();
+  const paused = audio.paused;
+  $("hudRows").innerHTML = visibleRows().map(r => {
+    const items = rowItems(r.id);
+    const tiles = items.map((it, i) => {
+      if (it.off) return `<button class="tile off ${UI.sel.radio === i ? "sel" : ""}" data-row="radio" data-i="${i}" title="Turn the radio off">&#9211;</button>`;
+      const live = it === playing;
+      return `<button class="tile ${UI.sel[r.id] === i ? "sel" : ""} ${it.custom ? "custom" : ""} ${live && paused ? "paused" : ""}" style="--h:${hue(it.name)}" data-row="${r.id}" data-i="${i}" title="${esc(it.name)}">
+        ${live ? `<span class="eq"><i></i><i></i><i></i></span>` : ""}${esc(initials(it.name))}<small>${esc(it.name)}</small></button>`;
+    }).join("");
+    const empty = r.id === "radio" && items.length === 1 ? `<div class="none">No stations yet${store.get("token", "") ? " — add some from the ⚙ menu" : ""}</div>` : "";
+    return `<div class="hrow ${UI.row === r.id ? "on" : ""}" data-row="${r.id}"><div class="hlabel">${r.label}</div><div class="car">${tiles}${empty}</div></div>`;
+  }).join("");
+  $("hudRows").querySelectorAll(".tile").forEach(t => t.onclick = () => {
+    UI.row = t.dataset.row;
+    UI.sel[UI.row] = +t.dataset.i;
+    activate(true);
   });
-  const s = v.querySelector(".search");
-  s.oninput = () => {
-    query[cat] = s.value;
-    const pos = s.selectionStart;
-    renderList(cat);
-    const ns = $("v-" + cat).querySelector(".search");
-    ns.focus(); ns.setSelectionRange(pos, pos);
-  };
-  v.querySelector("[data-act=play]").onclick = () => playList(list, shuffle ? Math.floor(Math.random() * list.length) : 0);
-  v.querySelectorAll(".row").forEach(r => r.onclick = () => playList(list, +r.dataset.i));
+  $("hudRows").querySelectorAll(".hrow").forEach(h => h.onmouseenter = null);
+  requestAnimationFrame(() => document.querySelectorAll(".hrow .tile.sel").forEach(el => {
+    const car = el.parentElement;
+    car.scrollLeft = el.offsetLeft - car.clientWidth / 2 + el.clientWidth / 2;
+  }));
+  renderCaption();
+  renderPhone();
+  placePhone();
+}
+function placePhone() {
+  const r = $("hud").getBoundingClientRect();
+  const top = UI.menu ? Math.round(r.bottom + 14) : 70;
+  document.documentElement.style.setProperty("--phone-top", Math.min(top, window.innerHeight - 260) + "px");
+}
+window.addEventListener("resize", placePhone);
+
+function renderCaption() {
+  const it = selItem();
+  const playing = playingGroup();
+  const state = $("capState");
+  if (!it) { $("capName").textContent = "Nothing here yet"; $("capSub").textContent = ""; state.textContent = ""; return; }
+  if (it.off) {
+    $("capName").textContent = "Radio off";
+    $("capSub").innerHTML = CATS.radio.size ? "Pick a station with <b>Q</b> / <b>E</b> or the arrow keys" : "No stations yet";
+    state.textContent = !playing || audio.paused ? "OFF" : "ON";
+    state.className = "cap-state";
+    return;
+  }
+  $("capName").textContent = it.name;
+  const live = it === playing && !audio.paused;
+  state.textContent = live ? (UI.row === "radio" ? "LIVE" : "PLAYING") : UI.row === "radio" ? "TUNE IN" : "PRESS ENTER";
+  state.className = "cap-state" + (live ? " live" : "");
+  if (it === playing && curTrack) $("capSub").innerHTML = `&#9835; <b>${esc(curTrack.name)}</b>`;
+  else if (UI.row === "radio") $("capSub").textContent = `${it.tracks.length} tracks`;
+  else if (UI.row === "talk") $("capSub").textContent = `${it.tracks.length} episode${it.tracks.length > 1 ? "s" : ""}`;
+  else $("capSub").textContent = `${it.tracks.length} song${it.tracks.length > 1 ? "s" : ""}`;
+}
+
+function renderPhone() {
+  const it = selItem();
+  const ph = $("phone");
+  if (!UI.menu || !it || it.off) { ph.classList.add("hide"); return; }
+  ph.classList.remove("hide");
+  const row = ROWS.find(r => r.id === UI.row);
+  $("phKind").textContent = UI.row === "radio" ? "On this station" : row.kind;
+  $("phTitle").textContent = it.name;
+  const q = UI.q.toLowerCase();
+  const list = it.tracks;
+  $("phActions").innerHTML = UI.row === "radio"
+    ? `<button class="btn primary" data-a="tune">Tune in</button>`
+    : `<button class="btn primary" data-a="play">${UI.row === "talk" ? "Play from start" : "Play all"}</button><button class="btn" data-a="shuffle">Shuffle</button>`;
+  $("phActions").querySelectorAll("button").forEach(b => b.onclick = () => {
+    if (b.dataset.a === "tune") tuneIn(it);
+    else if (b.dataset.a === "play") playList(list, 0, false);
+    else playList(list, Math.floor(Math.random() * list.length), true);
+  });
+  $("phList").innerHTML = list.map((t, i) => {
+    if (q && !t.name.toLowerCase().includes(q)) return "";
+    const pos = t.cat === "talk" ? store.get("pos:" + t.key, 0) : 0;
+    return `<div class="ph-row ${curTrack === t ? "on" : ""}" data-i="${i}">
+      <span class="n">${curTrack === t ? "&#9654;" : i + 1}</span><span class="t">${esc(t.name)}</span>
+      ${pos > 5 ? `<span class="s">Resume at ${fmt(pos)}</span>` : ""}</div>`;
+  }).join("") || `<div class="ph-row"><span></span><span class="s">Nothing matches.</span></div>`;
+  $("phList").querySelectorAll(".ph-row[data-i]").forEach(r => r.onclick = () => {
+    const i = +r.dataset.i;
+    if (UI.row === "radio") playOnStation(it, i);
+    else playList(list, i, false);
+  });
+}
+$("phSearch").oninput = () => { UI.q = $("phSearch").value; renderPhone(); };
+$("listBtn").onclick = () => document.body.classList.add("sheet-open");
+$("phClose").onclick = () => document.body.classList.remove("sheet-open");
+
+// what Enter / a click on a tile does
+let tuneTimer = null;
+function activate(now) {
+  const it = selItem();
+  renderHud();
+  if (!it) return;
+  if (UI.row === "radio") {
+    clearTimeout(tuneTimer);
+    const go = () => {
+      if (it.off) { if (curTrack && mode && mode.type === "radio") { saveStation(); audio.pause(); } renderHud(); return; }
+      if (mode && mode.type === "radio" && mode.st === it && !audio.paused) return;
+      tuneIn(it);
+    };
+    now ? go() : (tuneTimer = setTimeout(go, 280));
+  } else if (now) {
+    UI.q = ""; $("phSearch").value = "";
+    renderPhone();
+  }
+}
+function moveSel(dir) {
+  const items = rowItems(UI.row);
+  if (!items.length) return;
+  UI.sel[UI.row] = (UI.sel[UI.row] + dir + items.length) % items.length;
+  UI.q = ""; $("phSearch").value = "";
+  activate(false);
+}
+function moveRow(dir) {
+  const rows = visibleRows().map(r => r.id);
+  UI.row = rows[(rows.indexOf(UI.row) + dir + rows.length) % rows.length];
+  UI.q = ""; $("phSearch").value = "";
+  renderHud();
+}
+function setMenu(open) { UI.menu = open; store.set("menu", open); renderHud(); }
+$("menuBtn").onclick = () => setMenu(!UI.menu);
+
+let toastTimer = null;
+function toast(title, sub) {
+  if (UI.menu) return;
+  $("toastTitle").textContent = title;
+  $("toastSub").textContent = sub || "";
+  $("toast").classList.add("on");
+  clearTimeout(toastTimer);
+  toastTimer = setTimeout(() => $("toast").classList.remove("on"), 3500);
+}
+
+function playOnStation(st, i) {
+  saveStation();
+  if (!st.order) st.order = shuffled(st.tracks.length);
+  st.pos = st.order.indexOf(i);
+  mode = { type: "radio", st };
+  load(st.tracks[i], 0);
+  renderHud();
 }
 
 /* ---------- playback ---------- */
@@ -1023,6 +1195,7 @@ function load(track, startAt) {
   curTrack = track;
   $("err").textContent = "";
   audio.src = curUrl || track.url;
+  if (startAt === 0 && track.cat === "talk") startAt = store.get("pos:" + track.key, 0);
   audio.onloadedmetadata = () => {
     let t = 0;
     if (startAt === "random") t = audio.duration * (0.1 + Math.random() * 0.6);
@@ -1059,7 +1232,11 @@ function tuneIn(st) {
   }
   mode = { type: "radio", st };
   load(st.tracks[st.order[st.pos]], start);
-  renderRadio();
+  const items = rowItems("radio");
+  UI.sel.radio = Math.max(0, items.indexOf(st));
+  if (UI.row !== "radio" && UI.menu) UI.row = "radio";
+  toast(st.name, curTrack ? curTrack.name : "");
+  renderHud();
 }
 
 function radioStep(dir) {
@@ -1068,14 +1245,16 @@ function radioStep(dir) {
   load(st.tracks[st.order[st.pos]], 0);
 }
 
-function playList(list, i) {
+function playList(list, i, mix = shuffle) {
   if (!list.length) return;
   saveStation();
-  const order = shuffle ? shuffled(list.length) : [...Array(list.length).keys()];
-  if (shuffle) { const k = order.indexOf(i); [order[0], order[k]] = [order[k], order[0]]; }
-  mode = { type: "list", list, order, p: 0 };
-  load(list[order[0]], 0);
-  renderList("music"); renderList("talk");
+  const order = mix ? shuffled(list.length) : [...Array(list.length).keys()];
+  const k = order.indexOf(i);
+  if (mix) [order[0], order[k]] = [order[k], order[0]];
+  mode = { type: "list", list, order, p: mix ? 0 : k };
+  load(list[order[mode.p]], 0);
+  toast(list[order[mode.p]].group, list[order[mode.p]].name);
+  renderHud();
 }
 
 function listStep(dir) {
@@ -1085,7 +1264,7 @@ function listStep(dir) {
   if (p < 0 || p >= m.order.length) { if (dir > 0) audio.pause(); return; }
   m.p = p;
   load(m.list[m.order[p]], 0);
-  renderList("music"); renderList("talk");
+  renderHud();
 }
 
 function step(dir) {
@@ -1100,12 +1279,16 @@ function cycleStation(dir) {
   tuneIn(stations[(i + dir + stations.length) % stations.length]);
 }
 
-audio.onended = () => step(1);
+audio.onended = () => { if (curTrack && curTrack.cat === "talk") store.set("pos:" + curTrack.key, 0); step(1); };
+let lastSave = 0;
+audio.addEventListener("timeupdate", () => {
+  if (curTrack && curTrack.cat === "talk" && Date.now() - lastSave > 5000) { lastSave = Date.now(); store.set("pos:" + curTrack.key, audio.currentTime); }
+});
 audio.onerror = () => {
   $("err").textContent = "Can't play this file type, skipping";
   setTimeout(() => step(1), 800);
 };
-audio.onplay = audio.onpause = () => { $("pp").innerHTML = audio.paused ? "&#9654;" : "&#10074;&#10074;"; };
+audio.onplay = audio.onpause = () => { $("pp").innerHTML = audio.paused ? "&#9654;" : "&#10074;&#10074;"; renderHud(); };
 
 function fmt(s) {
   if (!isFinite(s)) return "0:00";
@@ -1128,8 +1311,8 @@ function updateNowPlaying() {
   $("npSub").innerHTML = mode.type === "radio"
     ? `<span class="live">● LIVE</span> &nbsp;${esc(t.group)}`
     : esc(t.group);
-  const cNow = $("cNow");
-  if (cNow && mode.type === "radio") cNow.textContent = t.name;
+  $("npArt").style.setProperty("--h", hue(t.group));
+  $("npArt").textContent = initials(t.group);
   document.title = `${t.name} · Leonida Radio`;
   if ("mediaSession" in navigator) {
     navigator.mediaSession.metadata = new MediaMetadata({ title: t.name, artist: t.group, album: "Leonida Radio" });
@@ -1163,7 +1346,10 @@ function playStatic() {
 }
 
 /* ---------- controls ---------- */
-$("pp").onclick = () => { if (!curTrack) { cycleStation(1); return; } audio.paused ? audio.play() : audio.pause(); };
+$("pp").onclick = () => {
+  if (!curTrack) { const it = selItem(); if (it && !it.off) { activate(true); if (UI.row !== "radio") playList(it.tracks, 0, false); } else cycleStation(1); return; }
+  audio.paused ? audio.play() : audio.pause();
+};
 $("next").onclick = () => step(1);
 $("prev").onclick = () => step(-1);
 $("shuf").onclick = () => { shuffle = !shuffle; $("shuf").classList.toggle("on", shuffle); store.set("shuffle", shuffle); };
@@ -1174,18 +1360,26 @@ shuffle = store.get("shuffle", false); $("shuf").classList.toggle("on", shuffle)
 staticFx = store.get("static", true); $("fx").classList.toggle("on", staticFx);
 audio.volume = store.get("vol", 0.8); $("vol").value = audio.volume;
 
-document.querySelectorAll("nav button").forEach(b => b.onclick = () => {
-  document.querySelectorAll("nav button").forEach(x => x.classList.toggle("on", x === b));
-  document.querySelectorAll(".view").forEach(x => x.classList.toggle("on", x.id === "v-" + b.dataset.v));
-});
 
 document.addEventListener("keydown", e => {
   if ((e.target.tagName === "INPUT" && e.target.type !== "range") || e.target.tagName === "TEXTAREA" || e.target.tagName === "SELECT") return;
+  if ($("adminBg").classList.contains("on")) return;
+  const k = e.key;
   if (e.code === "Space") { e.preventDefault(); $("pp").click(); }
-  else if (e.key === "q" || e.key === "Q") cycleStation(-1);
-  else if (e.key === "e" || e.key === "E") cycleStation(1);
-  else if (e.key === "ArrowRight" && e.shiftKey) step(1);
-  else if (e.key === "ArrowLeft" && e.shiftKey) step(-1);
+  else if (k === "r" || k === "R") setMenu(!UI.menu);
+  else if (k === "ArrowRight" && e.shiftKey) step(1);
+  else if (k === "ArrowLeft" && e.shiftKey) step(-1);
+  else if (k === "q" || k === "Q" || k === "ArrowLeft") { e.preventDefault(); if (!UI.menu) setMenu(true); moveSel(-1); }
+  else if (k === "e" || k === "E" || k === "ArrowRight") { e.preventDefault(); if (!UI.menu) setMenu(true); moveSel(1); }
+  else if (k === "ArrowUp") { e.preventDefault(); moveRow(-1); }
+  else if (k === "ArrowDown") { e.preventDefault(); moveRow(1); }
+  else if (k === "Enter") {
+    const it = selItem();
+    if (!it) return;
+    if (UI.row === "radio") activate(true);
+    else playList(it.tracks, 0, false);
+  }
+  else if (k === "Escape") setMenu(false);
 });
 
 renderAll();

@@ -1,9 +1,10 @@
-"""Turn station zips into individually playable songs stored as GitHub Release assets.
+"""Unpack station zips into media/ so GitHub Pages can stream every song.
 
 Called by .github/workflows/release-stations.yml. Zips come from a published
-release (attached files) or from a download link. Each audio file inside is
-uploaded to the release on its own, then release-stations.json is updated so
-the site can stream them. The original zips are removed from the release.
+release (attached files) or from download links. Each audio file is written to
+$MEDIA_OUT/media/<section>/<station>/<file>; the workflow copies that into the
+repo and merges _delta.json into release-stations.json. (Release files can't be
+streamed by a web page, so songs live in the site itself.)
 """
 import json, os, re, subprocess, sys, zipfile
 from pathlib import Path
@@ -56,11 +57,8 @@ def main(zips):
     stations = {}
     meta_file = Path(zips[0]).parent / "meta.json" if zips else None
     meta = json.loads(meta_file.read_text()) if meta_file and meta_file.exists() else {}
-    # random tag on asset names so two jobs running at once never overwrite each other's files
-    run_tag = os.environ.get("GITHUB_RUN_ID", "local")[-5:]
-    existing = {a["name"] for a in json.loads(gh("release", "view", TAG, "-R", REPO, "--json", "assets", capture=True))["assets"]}
-    work = ROOT / "_unpacked"
-    work.mkdir(exist_ok=True)
+    out_root = Path(os.environ.get("MEDIA_OUT", ROOT / "_media"))
+    existing = set()
     added = 0
     for zpath in zips:
         zpath = Path(zpath)
@@ -83,28 +81,30 @@ def main(zips):
             for info, parts in zip(infos, raw):
                 station = rename or station_for(zip_name, parts)
                 base = parts[-1]
-                asset = f"{safe(station)}__{run_tag}__{safe(base)}"
+                rel = f"media/{kind}/{safe(station)}/{safe(base)}"
                 n = 2
-                while asset in existing:
+                while rel in existing or (ROOT / rel).exists():
                     stem, ext = os.path.splitext(safe(base))
-                    asset = f"{safe(station)}__{run_tag}__{stem}-{n}{ext}"
+                    rel = f"media/{kind}/{safe(station)}/{stem}-{n}{ext}"
                     n += 1
-                dest = work / asset
+                dest = out_root / rel
+                dest.parent.mkdir(parents=True, exist_ok=True)
                 with z.open(info) as src, open(dest, "wb") as out:
                     while chunk := src.read(1 << 20):
                         out.write(chunk)
-                gh("release", "upload", TAG, str(dest), "-R", REPO)
-                existing.add(asset)
+                if dest.stat().st_size > 95 * 1024 * 1024:
+                    print(f"::warning::Skipped {base}: over 95 MB, too big for GitHub")
+                    dest.unlink()
+                    continue
+                existing.add(rel)
                 st = stations.setdefault((kind, station), {"name": station, "cat": kind, "tracks": []})
                 st["tracks"].append({
                     "name": os.path.splitext(base)[0],
-                    "url": f"https://github.com/{REPO}/releases/download/{TAG}/{asset}",
+                    "path": rel,
                     "size": dest.stat().st_size,
-                    "release": TAG,
                 })
-                dest.unlink()
                 added += 1
-                print(f"uploaded [{kind}] {station} / {base}")
+                print(f"saved [{kind}] {station} / {base}")
     DELTA.write_text(json.dumps({"stations": list(stations.values())}, indent=1, ensure_ascii=False), encoding="utf-8")
     print(f"added {added} songs")
 
