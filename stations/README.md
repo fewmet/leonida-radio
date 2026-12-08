@@ -41,7 +41,9 @@ Making the token (one time):
 2. **Token name**: `Leonida Radio admin`
 3. **Expiration**: pick how long it should last (you'll need a new one when it runs out).
 4. **Repository access**: choose **Only select repositories**, then pick `fewmet/leonida-radio`.
-5. **Permissions > Repository permissions > Actions**: set to **Read and write**. Leave everything else alone.
+5. **Permissions**: click **Add permissions** and add **Actions** and **Contents**, both set to **Read and write**. Leave everything else alone.
+
+The admin panel's **Edit stations** tab lets you rename stations, hide whole stations, and hide or rename single songs. Edits are saved in `station-edits.json`; the audio files themselves aren't touched, so anything hidden can be shown again.
 6. Click **Generate token**, copy it, and paste it into the site's admin login.
 
 ### From a download link

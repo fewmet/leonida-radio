@@ -153,6 +153,7 @@
     width: min(520px, 92vw); background: var(--panel); border: 1px solid var(--line); border-radius: 16px;
     padding: 20px 22px; display: flex; flex-direction: column; gap: 12px;
   }
+  .modal[hidden] { display: none; }
   .modal h2 { margin: 0; font-size: 20px; }
   .modal label { font-size: 13px; color: var(--dim); display: flex; flex-direction: column; gap: 5px; }
   .modal input {
@@ -164,6 +165,27 @@
   .modal .status.ok { color: var(--teal); }
   .modal .status.bad { color: var(--orange); }
   .modal a { color: var(--teal); }
+  .modal.wide { width: min(760px, 94vw); max-height: 90vh; }
+  .atabs { display: flex; gap: 4px; border-bottom: 1px solid var(--line); }
+  .atabs button { background: none; border: none; padding: 8px 14px; font-weight: 700; color: var(--dim); border-bottom: 3px solid transparent; }
+  .atabs button.on { color: var(--text); border-bottom-color: var(--pink); }
+  #atAdd, #atEdit { display: flex; flex-direction: column; gap: 12px; min-height: 0; }
+  #atAdd[hidden], #atEdit[hidden] { display: none; }
+  .modal select {
+    background: var(--panel2); border: 1px solid var(--line); border-radius: 10px;
+    color: var(--text); padding: 9px 12px; font: inherit;
+  }
+  .modal label.check { flex-direction: row; align-items: center; gap: 8px; color: var(--text); font-size: 14px; }
+  .ed-head { display: flex; gap: 8px; }
+  .ed-head input { flex: 1; }
+  .ed-list { overflow: auto; max-height: 40vh; border: 1px solid var(--line); border-radius: 10px; }
+  .ed-row { display: grid; grid-template-columns: 28px 1fr; gap: 8px; align-items: center; padding: 6px 10px; border-bottom: 1px solid #221c2c; }
+  .ed-row.off .ed-name { opacity: .45; text-decoration: line-through; }
+  .ed-row input[type=checkbox] { width: 18px; height: 18px; accent-color: var(--teal); }
+  .ed-name { background: transparent; border: 1px solid transparent; border-radius: 8px; color: var(--text); padding: 5px 8px; font: inherit; width: 100%; }
+  .ed-name:hover, .ed-name:focus { border-color: var(--line); background: var(--panel2); outline: none; }
+  .ed-row small { color: var(--dim); grid-column: 2; padding-left: 9px; }
+  .row2.foot { border-top: 1px solid var(--line); padding-top: 12px; }
   .icon-btn { background: none; border: 1px solid var(--line); border-radius: 50%; width: 36px; height: 36px; color: var(--dim); }
   .icon-btn:hover { color: var(--text); border-color: var(--pink); }
   @media (max-width: 760px) {
@@ -208,7 +230,11 @@
     </div>
   </div>
   <div class="modal" id="adminPanel" hidden>
-    <h2>Add a station</h2>
+    <div class="atabs">
+      <button data-at="add" class="on">Add station</button>
+      <button data-at="edit">Edit stations</button>
+    </div>
+    <div id="atAdd">
     <label>imgur.gg link (or any direct link to a zip)
       <input id="linkIn" placeholder="https://imgur.gg/f/...">
     </label>
@@ -217,9 +243,32 @@
     </label>
     <div class="status" id="addStatus">Everyone will see the new station once it's done.</div>
     <div class="row2">
+      <button class="btn primary" id="addGo">Add station</button>
+    </div>
+    </div>
+    <div id="atEdit" hidden>
+      <label>Station
+        <select id="edSel"></select>
+      </label>
+      <label>Station name
+        <input id="edName">
+      </label>
+      <label class="check"><input type="checkbox" id="edHide"> Hide this whole station</label>
+      <div class="ed-head">
+        <input id="edFilter" placeholder="Filter songs">
+        <button class="btn" id="edShowAll">Show all</button>
+        <button class="btn" id="edHideAll">Hide all</button>
+      </div>
+      <div class="ed-list" id="edList"></div>
+      <div class="status" id="edStatus">Untick a song to hide it. Click a name to rename it. Nothing changes for everyone until you save.</div>
+      <div class="row2">
+        <button class="btn" id="edUndo">Undo changes</button>
+        <button class="btn primary" id="edSave">Save for everyone</button>
+      </div>
+    </div>
+    <div class="row2 foot">
       <button class="btn" id="logout">Log out</button>
       <button class="btn" data-close>Close</button>
-      <button class="btn primary" id="addGo">Add station</button>
     </div>
   </div>
 </div>
@@ -307,7 +356,7 @@ function addFiles(entries) {
     const { cat, group } = e.group ? { cat: "radio", group: e.group } : categorize(parts);
     const map = CATS[cat];
     if (!map.has(group)) map.set(group, { name: group, cat, tracks: [], custom: !!e.custom });
-    map.get(group).tracks.push({ file, url: e.url, size, path, name: e.title || prettify(file ? file.name : path.split("/").pop()), group, cat, key });
+    map.get(group).tracks.push({ file, url: e.url, size, path, name: e.title || prettify(file ? file.name : path.split("/").pop()), group, cat, key, hosted: !!e.hosted });
     added++;
   }
   for (const map of Object.values(CATS))
@@ -465,25 +514,64 @@ $("customZip").onchange = async e => {
   if (out.length) addCustom(out); else renderAll();
 };
 
-// Stations hosted in the repo's stations/ folder (everyone sees these)
-async function loadHosted() {
-  if (location.protocol === "file:") return;
+// Stations hosted in the repo (everyone sees these), with admin edits applied
+const SITE = location.protocol === "file:" ? "https://fewmet.github.io/leonida-radio/" : "";
+let HOSTED = [];
+let EDITS = { stations: {} };
+
+async function loadEdits() {
   try {
-    const r = await fetch("stations.json", { cache: "no-cache" });
-    if (!r.ok) return;
-    const data = await r.json();
-    const entries = [];
-    for (const st of data.stations || []) {
-      for (const t of st.tracks || []) {
-        entries.push({
-          path: "hosted/" + (t.path || t.url),
-          url: t.url || t.path.split("/").map(encodeURIComponent).join("/"),
-          size: t.size, title: t.title || prettify(t.name), group: st.name
-        });
-      }
+    if (store.get("token", "")) {
+      // admins read straight from the repo so a fresh save shows up right away
+      const r = await gh("/contents/station-edits.json?ref=main", { headers: { Accept: "application/vnd.github.raw+json" } });
+      if (r.ok) return JSON.parse(await r.text());
+      if (r.status === 404) return { stations: {} };
     }
-    if (entries.length) addFiles(entries);
+    const r = await fetch(SITE + "station-edits.json", { cache: "no-cache" });
+    if (r.ok) return await r.json();
   } catch {}
+  return { stations: {} };
+}
+
+async function loadHosted() {
+  try {
+    const [r, edits] = await Promise.all([fetch(SITE + "stations.json", { cache: "no-cache" }), loadEdits()]);
+    EDITS = edits && edits.stations ? edits : { stations: {} };
+    if (!r.ok) return;
+    HOSTED = (await r.json()).stations || [];
+    applyHosted();
+  } catch {}
+}
+
+const trackId = t => t.url || t.path;
+
+function applyHosted() {
+  // take out the hosted tracks, then add them back with the edits applied
+  for (const [name, st] of [...CATS.radio]) {
+    st.tracks.filter(t => t.hosted).forEach(t => seen.delete(t.key));
+    st.tracks = st.tracks.filter(t => !t.hosted);
+    if (!st.tracks.length) CATS.radio.delete(name);
+  }
+  const entries = [];
+  for (const st of HOSTED) {
+    const e = EDITS.stations[st.name] || {};
+    if (e.hidden) continue;
+    const name = (e.name || "").trim() || st.name;
+    for (const t of st.tracks || []) {
+      const te = (e.tracks || {})[trackId(t)] || {};
+      if (te.hidden) continue;
+      entries.push({
+        path: "hosted/" + trackId(t),
+        url: t.url || SITE + t.path.split("/").map(encodeURIComponent).join("/"),
+        size: t.size, title: (te.name || "").trim() || t.title || prettify(t.name), group: name, hosted: true
+      });
+    }
+  }
+  addFiles(entries);
+  if (mode && mode.type === "radio") {
+    const ns = CATS.radio.get(mode.st.name);
+    if (ns && ns !== mode.st) { ns.order = shuffled(ns.tracks.length); ns.pos = 0; mode.st = ns; }
+  }
 }
 
 async function loadSavedCustom() {
@@ -523,6 +611,7 @@ $("loginGo").onclick = async () => {
     if (!r.ok) throw new Error(r.status === 401 ? "That token isn't valid." : r.status === 404 ? "That token can't see this repo. Check its repository access and Actions permission." : "GitHub said " + r.status);
     $("tokenIn").value = "";
     adminStatus("loginStatus", "");
+    loadHosted();
     showAdmin();
   } catch (err) {
     store.set("token", "");
@@ -574,6 +663,138 @@ $("addGo").onclick = async () => {
   $("addGo").disabled = false;
 };
 $("linkIn").onkeydown = e => { if (e.key === "Enter") $("addGo").click(); };
+
+/* ---------- admin: edit hosted stations ---------- */
+let draft = null;
+const clone = o => JSON.parse(JSON.stringify(o));
+function edStation() { return HOSTED.find(s => s.name === $("edSel").value); }
+function edEntry(create) {
+  const name = $("edSel").value;
+  if (!draft.stations[name] && create) draft.stations[name] = {};
+  return draft.stations[name] || {};
+}
+function edDirty() { return JSON.stringify(prune(draft)) !== JSON.stringify(prune(EDITS)); }
+function prune(ed) {
+  const out = { stations: {} };
+  for (const [name, e] of Object.entries(ed.stations || {})) {
+    const o = {};
+    if (e.hidden) o.hidden = true;
+    if ((e.name || "").trim() && e.name.trim() !== name) o.name = e.name.trim();
+    const tr = {};
+    for (const [id, t] of Object.entries(e.tracks || {})) {
+      const x = {};
+      if (t.hidden) x.hidden = true;
+      if ((t.name || "").trim()) x.name = t.name.trim();
+      if (Object.keys(x).length) tr[id] = x;
+    }
+    if (Object.keys(tr).length) o.tracks = tr;
+    if (Object.keys(o).length) out.stations[name] = o;
+  }
+  return out;
+}
+function edRenderStations() {
+  const sel = $("edSel");
+  const prev = sel.value;
+  sel.innerHTML = HOSTED.length
+    ? HOSTED.map(s => { const e = draft.stations[s.name] || {}; return `<option value="${esc(s.name)}">${esc((e.name || "").trim() || s.name)}${e.hidden ? " (hidden)" : ""} · ${s.tracks.length} songs</option>`; }).join("")
+    : `<option value="">No hosted stations yet</option>`;
+  if (HOSTED.some(s => s.name === prev)) sel.value = prev;
+  edRenderStation();
+}
+function edRenderStation() {
+  const st = edStation();
+  const dis = !st;
+  ["edName", "edHide", "edFilter", "edShowAll", "edHideAll", "edSave", "edUndo"].forEach(id => $(id).disabled = dis);
+  if (!st) { $("edList").innerHTML = ""; $("edName").value = ""; return; }
+  const e = edEntry(false);
+  $("edName").value = (e.name || "").trim() || st.name;
+  $("edHide").checked = !!e.hidden;
+  edRenderTracks();
+}
+function edRenderTracks() {
+  const st = edStation();
+  if (!st) return;
+  const e = edEntry(false);
+  const q = $("edFilter").value.toLowerCase();
+  $("edList").innerHTML = st.tracks.map((t, i) => {
+    const te = (e.tracks || {})[trackId(t)] || {};
+    const orig = t.title || prettify(t.name);
+    const shown = (te.name || "").trim() || orig;
+    if (q && !(shown + " " + orig).toLowerCase().includes(q)) return "";
+    return `<div class="ed-row ${te.hidden ? "off" : ""}" data-i="${i}">
+      <input type="checkbox" ${te.hidden ? "" : "checked"} title="Show this song">
+      <input class="ed-name" value="${esc(shown)}" title="Click to rename">
+      ${shown !== orig ? `<small>was: ${esc(orig)}</small>` : ""}
+    </div>`;
+  }).join("") || `<div class="ed-row"><span></span><span class="sub">No songs match.</span></div>`;
+  $("edList").querySelectorAll(".ed-row[data-i]").forEach(row => {
+    const t = st.tracks[+row.dataset.i];
+    const orig = t.title || prettify(t.name);
+    const tracks = () => { const en = edEntry(true); en.tracks = en.tracks || {}; return en.tracks[trackId(t)] = en.tracks[trackId(t)] || {}; };
+    row.querySelector("input[type=checkbox]").onchange = ev => { tracks().hidden = !ev.target.checked; row.classList.toggle("off", !ev.target.checked); edMark(); };
+    row.querySelector(".ed-name").onchange = ev => { const v = ev.target.value.trim(); tracks().name = v && v !== orig ? v : ""; edMark(); edRenderTracks(); };
+  });
+}
+function edMark() { adminStatus("edStatus", edDirty() ? "You have unsaved changes." : "No unsaved changes.", edDirty() ? "" : "ok"); }
+function edOpen() {
+  draft = clone(EDITS);
+  edRenderStations();
+  edMark();
+}
+$("edSel").onchange = () => { $("edFilter").value = ""; edRenderStation(); };
+$("edName").onchange = () => { const st = edStation(); const v = $("edName").value.trim(); edEntry(true).name = v && v !== st.name ? v : ""; edRenderStations(); edMark(); };
+$("edHide").onchange = () => { edEntry(true).hidden = $("edHide").checked; edRenderStations(); edMark(); };
+$("edFilter").oninput = edRenderTracks;
+function edSetAll(hidden) {
+  const st = edStation(); if (!st) return;
+  const q = $("edFilter").value.toLowerCase();
+  const en = edEntry(true); en.tracks = en.tracks || {};
+  st.tracks.forEach(t => {
+    const te = en.tracks[trackId(t)] = en.tracks[trackId(t)] || {};
+    const shown = (te.name || "").trim() || t.title || prettify(t.name);
+    if (!q || shown.toLowerCase().includes(q)) te.hidden = hidden;
+  });
+  edRenderTracks(); edMark();
+}
+$("edShowAll").onclick = () => edSetAll(false);
+$("edHideAll").onclick = () => edSetAll(true);
+$("edUndo").onclick = () => { edOpen(); adminStatus("edStatus", "Changes undone.", "ok"); };
+$("edSave").onclick = async () => {
+  const body = prune(draft);
+  $("edSave").disabled = true;
+  adminStatus("edStatus", "Saving...");
+  try {
+    let sha;
+    const cur = await gh("/contents/station-edits.json?ref=main");
+    if (cur.ok) sha = (await cur.json()).sha;
+    else if (cur.status !== 404) throw new Error(cur.status === 401 ? "Token expired or invalid. Log out and log in again." : cur.status === 403 ? "Your token needs Contents: Read and write for this repo." : "GitHub said " + cur.status);
+    const text = JSON.stringify(body, null, 1) + "\n";
+    const r = await gh("/contents/station-edits.json", {
+      method: "PUT",
+      body: JSON.stringify({ message: "Edit stations", content: btoa(unescape(encodeURIComponent(text))), sha, branch: "main" })
+    });
+    if (!r.ok) throw new Error(r.status === 403 || r.status === 404 ? "Your token needs Contents: Read and write for this repo." : r.status === 409 ? "Someone else saved at the same time. Click Save again." : "GitHub said " + r.status);
+    EDITS = body;
+    draft = clone(EDITS);
+    applyHosted();
+    edRenderStations();
+    adminStatus("edStatus", "Saved. You see it now; everyone else sees it within a few minutes.", "ok");
+  } catch (err) {
+    adminStatus("edStatus", err.message, "bad");
+  }
+  $("edSave").disabled = false;
+};
+function setAdminTab(t) {
+  document.querySelectorAll(".atabs button").forEach(b => b.classList.toggle("on", b.dataset.at === t));
+  $("atAdd").hidden = t !== "add";
+  $("atEdit").hidden = t !== "edit";
+  $("adminPanel").classList.toggle("wide", t === "edit");
+  if (t === "edit") edOpen();
+}
+document.querySelectorAll(".atabs button").forEach(b => b.onclick = () => {
+  if (!$("atEdit").hidden && draft && edDirty() && !confirm("Leave without saving your edits?")) return;
+  setAdminTab(b.dataset.at);
+});
 
 /* ---------- rendering ---------- */
 function hue(s) { let h = 0; for (const c of s) h = (h * 31 + c.charCodeAt(0)) % 360; return h; }
