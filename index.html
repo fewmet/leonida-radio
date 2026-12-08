@@ -480,7 +480,7 @@ function addFiles(entries) {
     const { cat, group } = e.group ? { cat: e.cat || "radio", group: e.group } : categorize(parts);
     const map = CATS[cat];
     if (!map.has(group)) map.set(group, { name: group, cat, tracks: [], custom: !!e.custom });
-    map.get(group).tracks.push({ file, url: e.url, size, path, name: e.title || prettify(file ? file.name : path.split("/").pop()), group, cat, key, hosted: !!e.hosted });
+    map.get(group).tracks.push({ file, url: e.url, size, path, name: e.title || prettify(file ? file.name : path.split("/").pop()), group, cat, key, hosted: !!e.hosted, role: e.role || roleOf(e.sub || ""), sub: e.sub || "" });
     added++;
   }
   for (const map of Object.values(CATS))
@@ -591,6 +591,29 @@ const ZipReader = {
   }
 };
 
+// What a file inside a zip is: Radio.zip -> radio stations, Music.zip -> music,
+// "Podcasts and talk.zip" -> On Demand. Container folders ("Stations", "Shows",
+// "Radio talk") are skipped so each station or show gets its own tile.
+function roleOf(sub) {
+  if (!sub) return "";
+  if (/\bsongs?\b|tracks?$/i.test(sub)) return "song";
+  if (/\bdj\b|vocal|host|presenter/i.test(sub)) return "dj";
+  if (/\bids?\b|jingle|imaging|ident/i.test(sub)) return "id";
+  if (/\bbeds?\b/i.test(sub)) return "bed";
+  if (/\bads?\b|promo|commercial|spots?\b/i.test(sub)) return "ad";
+  return "";
+}
+function zipPlace(root, path) {
+  const dirs = path.split("/").filter(Boolean).slice(0, -1);
+  if (dirs[0] && dirs[0].toLowerCase() === root.toLowerCase()) dirs.shift();
+  const r = root.trim();
+  const cat = /^radio$/i.test(r) ? "radio" : /^music$/i.test(r) ? "music" : /podcast|talk/i.test(r) ? "talk" : /radio/i.test(r) ? "radio" : "music";
+  while (dirs.length > 1 && /^(stations?|shows?|radio talk|talk|podcasts?|programs?)$/i.test(dirs[0])) dirs.shift();
+  if (cat === "radio" && dirs[0] && /\bads?\b|promo|commercial/i.test(dirs[0])) return { cat, ad: true };
+  return { cat, group: dirs[0] || root, sub: dirs.slice(1).join(" / ") };
+}
+const SHARED_ADS = [];
+
 async function addZips(files) {
   let total = 0;
   for (const zf of files) {
@@ -598,13 +621,21 @@ async function addZips(files) {
     try {
       const root = zf.name.replace(/\.zip$/i, "");
       const ents = (await ZipReader.entries(zf)).filter(e => AUDIO.test(e.name) && !e.encrypted && !/(^|\/)__MACOSX\//.test(e.name));
-      const entries = ents.map(e => {
+      const entries = [];
+      for (const e of ents) {
         const base = e.name.split("/").pop();
         const type = MIME[base.split(".").pop().toLowerCase()] || "";
         // a stand-in for a File: the real data is read from the zip when the song plays
         const file = { name: base, size: e.size, lazy: () => ZipReader.blob(zf, e, type) };
-        return { file, path: root + "/" + e.name };
-      });
+        const path = root + "/" + e.name;
+        const place = zipPlace(root, e.name);
+        if (place.ad) {
+          const key = path + "|" + e.size;
+          if (!seen.has(key)) { seen.add(key); SHARED_ADS.push({ file, path, name: prettify(base), group: "Ad break", cat: "radio", key, role: "ad", sub: "" }); }
+          continue;
+        }
+        entries.push({ file, path, group: place.group, cat: place.cat, sub: place.sub });
+      }
       total += addFiles(entries);
     } catch (err) {
       alert(`Couldn't open ${zf.name}: ${err.message || err}`);
@@ -1233,7 +1264,9 @@ function renderCaption() {
   const live = it === playing && !audio.paused;
   state.textContent = live ? (UI.row === "radio" ? "LIVE" : "PLAYING") : UI.row === "radio" ? "TUNE IN" : "PRESS ENTER";
   state.className = "cap-state" + (live ? " live" : "");
-  if (it === playing && curTrack) $("capSub").innerHTML = `&#9835; <b>${esc(curTrack.name)}</b>`;
+  if (it === playing && curTrack) $("capSub").innerHTML = UI.row === "radio" && curTrack.role && curTrack.role !== "song" && curTrack.cat !== "talk"
+    ? `<b>${{ dj: "DJ on air", id: "Station ID", ad: "Ad break", bed: "On air" }[curTrack.role]}</b>`
+    : `&#9835; <b>${esc(curTrack.name)}</b>`;
   else if (UI.row === "radio") $("capSub").textContent = `${it.tracks.length} tracks`;
   else if (UI.row === "talk") $("capSub").textContent = `${it.tracks.length} episode${it.tracks.length > 1 ? "s" : ""}`;
   else $("capSub").textContent = `${it.tracks.length} song${it.tracks.length > 1 ? "s" : ""}`;
@@ -1248,7 +1281,9 @@ function renderPhone() {
   $("phKind").textContent = UI.row === "radio" ? "On this station" : row.kind;
   $("phTitle").textContent = it.name;
   const q = UI.q.toLowerCase();
-  const list = it.tracks;
+  const programmed = UI.row === "radio" && isProgrammed(it);
+  const list = programmed ? stationPools(it).songs : it.tracks;
+  $("phKind").textContent = UI.row === "radio" ? (programmed ? (list[0] && list[0].cat === "talk" ? "Shows on this station" : "Songs on this station") : "On this station") : row.kind;
   $("phActions").innerHTML = UI.row === "radio"
     ? `<button class="btn primary" data-a="tune">Tune in</button>`
     : `<button class="btn primary" data-a="play">${UI.row === "talk" ? "Play from start" : "Play all"}</button><button class="btn" data-a="shuffle">Shuffle</button>`;
@@ -1257,16 +1292,24 @@ function renderPhone() {
     else if (b.dataset.a === "play") playList(list, 0, false);
     else playList(list, Math.floor(Math.random() * list.length), true);
   });
-  $("phList").innerHTML = list.map((t, i) => {
-    if (q && !t.name.toLowerCase().includes(q)) return "";
+  // big folders (thousands of files) only draw the first 300 rows; search finds the rest
+  let shown = 0, more = 0;
+  const html = [];
+  list.forEach((t, i) => {
+    if (q && !(t.name + " " + t.sub).toLowerCase().includes(q)) return;
+    if (shown >= 300) { more++; return; }
+    shown++;
     const pos = t.cat === "talk" ? store.get("pos:" + t.key, 0) : 0;
-    return `<div class="ph-row ${curTrack === t ? "on" : ""}" data-i="${i}">
+    const sub = [t.sub, pos > 5 ? `Resume at ${fmt(pos)}` : ""].filter(Boolean).join(" · ");
+    html.push(`<div class="ph-row ${curTrack === t ? "on" : ""}" data-i="${i}">
       <span class="n">${curTrack === t ? "&#9654;" : i + 1}</span><span class="t">${esc(t.name)}</span>
-      ${pos > 5 ? `<span class="s">Resume at ${fmt(pos)}</span>` : ""}</div>`;
-  }).join("") || `<div class="ph-row"><span></span><span class="s">Nothing matches.</span></div>`;
+      ${sub ? `<span class="s">${esc(sub)}</span>` : ""}</div>`);
+  });
+  if (more) html.push(`<div class="ph-row"><span></span><span class="s">${more} more. Search to find them.</span></div>`);
+  $("phList").innerHTML = html.join("") || `<div class="ph-row"><span></span><span class="s">Nothing matches.</span></div>`;
   $("phList").querySelectorAll(".ph-row[data-i]").forEach(r => r.onclick = () => {
     const i = +r.dataset.i;
-    if (UI.row === "radio") playOnStation(it, i);
+    if (UI.row === "radio") playOnStation(it, list[i]);
     else playList(list, i, false);
   });
 }
@@ -1319,12 +1362,14 @@ function toast(title, sub) {
   toastTimer = setTimeout(() => $("toast").classList.remove("on"), 3500);
 }
 
-function playOnStation(st, i) {
+function playOnStation(st, t) {
   saveStation();
-  if (!st.order) st.order = shuffled(st.tracks.length);
-  st.pos = st.order.indexOf(i);
+  if (!st.order) { st.order = shuffled(st.tracks.length); st.pos = 0; }
+  st.hist = st.hist || [];
+  if (st.cur) st.hist.push(st.cur);
+  st.cur = t;
   mode = { type: "radio", st };
-  load(st.tracks[i], 0);
+  load(t, 0);
   renderHud();
 }
 
@@ -1370,6 +1415,50 @@ function saveStation() {
   }
 }
 
+// A station with Songs / DJ / IDs / ads folders is programmed like in-game radio:
+// songs, with DJ breaks, station IDs and ad breaks between them.
+function stationPools(st) {
+  const by = r => st.tracks.filter(t => t.role === r);
+  let songs = by("song");
+  if (!songs.length) {
+    // talk stations: use their shows from the On Demand zip if it's loaded
+    const talk = [...CATS.talk.values()].find(g => g.name.toLowerCase() === st.name.toLowerCase() || g.name.toLowerCase().startsWith(st.name.toLowerCase() + " "));
+    if (talk) songs = talk.tracks;
+  }
+  const own = by("ad");
+  return { songs, dj: by("dj"), id: by("id"), ad: own.length ? own : SHARED_ADS };
+}
+const isProgrammed = st => st.tracks.some(t => t.role && t.role !== "song") || st.tracks.some(t => t.role === "song");
+const pick = a => a[Math.floor(Math.random() * a.length)];
+function nextSong(st, pools) {
+  if (!st.bag || !st.bag.length) st.bag = shuffled(pools.songs.length);
+  return pools.songs[st.bag.pop()];
+}
+function stationNext(st, songOnly) {
+  if (!isProgrammed(st)) {
+    st.pos = ((st.pos || 0) + 1) % st.order.length;
+    return st.tracks[st.order[st.pos]];
+  }
+  const pools = stationPools(st);
+  if (!pools.songs.length) return pick(st.tracks);
+  let t;
+  if (songOnly || (st.cur && st.cur.role !== "song" && st.cur.cat !== "talk")) t = nextSong(st, pools);
+  else {
+    const r = Math.random();
+    st.sinceAd = (st.sinceAd || 0) + 1;
+    if (pools.ad.length && st.sinceAd >= 3 && r < 0.35) { st.sinceAd = 0; t = pick(pools.ad); }
+    else if (pools.dj.length && r < 0.6) t = pick(pools.dj);
+    else if (pools.id.length && r < 0.75) t = pick(pools.id);
+    else t = nextSong(st, pools);
+  }
+  return t;
+}
+function stationStart(st) {
+  if (!isProgrammed(st)) return st.tracks[st.order[st.pos]];
+  const pools = stationPools(st);
+  return pools.songs.length ? nextSong(st, pools) : pick(st.tracks);
+}
+
 function tuneIn(st) {
   if (!st.tracks.length) return;
   saveStation();
@@ -1378,15 +1467,17 @@ function tuneIn(st) {
   if (!st.order) {
     st.order = shuffled(st.tracks.length);
     st.pos = 0;
+    st.cur = stationStart(st);
     start = "random";
   } else {
     // pick up where the station "would be" now, like live radio
     const elapsed = (Date.now() - st.leftAt) / 1000;
-    if (st.dur && st.offset + elapsed < st.dur - 2) start = st.offset + elapsed;
-    else { st.pos = (st.pos + 1) % st.order.length; start = 0; }
+    if (st.cur && st.dur && st.offset + elapsed < st.dur - 2) start = st.offset + elapsed;
+    else { st.cur = stationNext(st); start = 0; }
   }
+  st.hist = st.hist || [];
   mode = { type: "radio", st };
-  load(st.tracks[st.order[st.pos]], start);
+  load(st.cur, start);
   const items = rowItems("radio");
   UI.sel.radio = Math.max(0, items.indexOf(st));
   if (UI.row !== "radio" && UI.menu) UI.row = "radio";
@@ -1394,10 +1485,18 @@ function tuneIn(st) {
   renderHud();
 }
 
-function radioStep(dir) {
+function radioStep(dir, auto) {
   const st = mode.st;
-  st.pos = (st.pos + dir + st.order.length) % st.order.length;
-  load(st.tracks[st.order[st.pos]], 0);
+  st.hist = st.hist || [];
+  if (dir > 0) {
+    if (st.cur) st.hist.push(st.cur);
+    if (st.hist.length > 50) st.hist.shift();
+    st.cur = stationNext(st, !auto);   // skipping by hand jumps to the next song
+  } else {
+    if (audio.currentTime > 4 || !st.hist.length) { audio.currentTime = 0; return; }
+    st.cur = st.hist.pop();
+  }
+  load(st.cur, 0);
 }
 
 function playList(list, i, mix = shuffle) {
@@ -1434,7 +1533,10 @@ function cycleStation(dir) {
   tuneIn(stations[(i + dir + stations.length) % stations.length]);
 }
 
-audio.onended = () => { if (curTrack && curTrack.cat === "talk") store.set("pos:" + curTrack.key, 0); step(1); };
+audio.onended = () => {
+  if (curTrack && curTrack.cat === "talk") store.set("pos:" + curTrack.key, 0);
+  if (mode && mode.type === "radio") radioStep(1, true); else step(1);
+};
 let lastSave = 0;
 audio.addEventListener("timeupdate", () => {
   if (curTrack && curTrack.cat === "talk" && Date.now() - lastSave > 5000) { lastSave = Date.now(); store.set("pos:" + curTrack.key, audio.currentTime); }
@@ -1462,12 +1564,13 @@ $("seek").onchange = () => { if (audio.duration) audio.currentTime = $("seek").v
 
 function updateNowPlaying() {
   const t = curTrack;
-  $("npTitle").textContent = t.name;
-  $("npSub").innerHTML = mode.type === "radio"
-    ? `<span class="live">● LIVE</span> &nbsp;${esc(t.group)}`
-    : esc(t.group);
-  $("npArt").style.setProperty("--h", hue(t.group));
-  $("npArt").textContent = initials(t.group);
+  const radio = mode.type === "radio";
+  const where = radio ? mode.st.name : t.group;
+  const label = radio ? { dj: "DJ on air", id: where, ad: "Ad break", bed: where }[t.role] : "";
+  $("npTitle").textContent = label || t.name;
+  $("npSub").innerHTML = radio ? `<span class="live">● LIVE</span> &nbsp;${esc(where)}` : esc(t.sub ? `${t.group} · ${t.sub}` : t.group);
+  $("npArt").style.setProperty("--h", hue(where));
+  $("npArt").textContent = initials(where);
   document.title = `${t.name} · Leonida Radio`;
   if ("mediaSession" in navigator) {
     navigator.mediaSession.metadata = new MediaMetadata({ title: t.name, artist: t.group, album: "Leonida Radio" });
