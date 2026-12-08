@@ -156,7 +156,8 @@
   .modal[hidden] { display: none; }
   .modal h2 { margin: 0; font-size: 20px; }
   .modal label { font-size: 13px; color: var(--dim); display: flex; flex-direction: column; gap: 5px; }
-  .modal input {
+  .modal textarea { resize: vertical; min-height: 90px; }
+  .modal input, .modal textarea {
     background: var(--panel2); border: 1px solid var(--line); border-radius: 10px;
     color: var(--text); padding: 9px 12px; font: inherit;
   }
@@ -235,8 +236,8 @@
       <button data-at="edit">Edit stations</button>
     </div>
     <div id="atAdd">
-    <label>imgur.gg link (or any direct link to a zip)
-      <input id="linkIn" placeholder="https://imgur.gg/f/...">
+    <label>imgur.gg links (or any direct links to zips), one per line
+      <textarea id="linkIn" rows="4" placeholder="https://imgur.gg/f/...&#10;https://imgur.gg/f/..."></textarea>
     </label>
     <label>Release to store it in
       <input id="tagIn" value="stations">
@@ -623,9 +624,11 @@ $("loginGo").onclick = async () => {
 $("tokenIn").onkeydown = e => { if (e.key === "Enter") $("loginGo").click(); };
 $("logout").onclick = () => { store.set("token", ""); renderAll(); showAdmin(); };
 $("addGo").onclick = async () => {
-  const url = $("linkIn").value.trim();
+  const links = $("linkIn").value.split(/[\s,]+/).filter(Boolean);
   const tag = $("tagIn").value.trim() || "stations";
-  if (!/^https?:\/\//.test(url)) { adminStatus("addStatus", "Paste a full link starting with https://", "bad"); return; }
+  const badLink = links.find(l => !/^https?:\/\//.test(l));
+  if (!links.length || badLink) { adminStatus("addStatus", badLink ? `This doesn't look like a link: ${badLink}` : "Paste at least one link.", "bad"); return; }
+  const url = links.join(" ");
   $("addGo").disabled = true;
   adminStatus("addStatus", "Starting...");
   const started = Date.now();
@@ -647,7 +650,7 @@ $("addGo").onclick = async () => {
       if (!run) { adminStatus("addStatus", "Waiting for GitHub to start the job..."); continue; }
       const mins = Math.floor((Date.now() - started) / 60000);
       if (run.status !== "completed") {
-        $("addStatus").innerHTML = `Working on it (${mins} min so far). Big zips take a few minutes. <a href="${run.html_url}" target="_blank" rel="noopener">Watch it on GitHub</a>`;
+        $("addStatus").innerHTML = `Working on ${links.length > 1 ? links.length + " zips" : "it"} (${mins} min so far). Big zips take a few minutes. <a href="${run.html_url}" target="_blank" rel="noopener">Watch it on GitHub</a>`;
         continue;
       }
       if (run.conclusion === "success") {
@@ -664,7 +667,7 @@ $("addGo").onclick = async () => {
   }
   $("addGo").disabled = false;
 };
-$("linkIn").onkeydown = e => { if (e.key === "Enter") $("addGo").click(); };
+$("linkIn").onkeydown = e => { if (e.key === "Enter" && (e.ctrlKey || e.metaKey)) $("addGo").click(); };
 
 /* ---------- admin: edit hosted stations ---------- */
 let draft = null;
@@ -1093,7 +1096,7 @@ document.querySelectorAll("nav button").forEach(b => b.onclick = () => {
 });
 
 document.addEventListener("keydown", e => {
-  if (e.target.tagName === "INPUT" && e.target.type !== "range") return;
+  if ((e.target.tagName === "INPUT" && e.target.type !== "range") || e.target.tagName === "TEXTAREA" || e.target.tagName === "SELECT") return;
   if (e.code === "Space") { e.preventDefault(); $("pp").click(); }
   else if (e.key === "q" || e.key === "Q") cycleStation(-1);
   else if (e.key === "e" || e.key === "E") cycleStation(1);
