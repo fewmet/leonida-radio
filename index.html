@@ -78,7 +78,7 @@
     padding: 12px 0 0;
   }
   body:not(.menu-open) .hud { transform: translate(-50%, -130%); opacity: 0; pointer-events: none; }
-  .hrow { display: grid; grid-template-columns: 118px 1fr; align-items: center; opacity: .45; transition: opacity .2s; }
+  .hrow { display: grid; grid-template-columns: 118px 1fr; align-items: center; opacity: .62; transition: opacity .2s; }
   .hrow.on { opacity: 1; }
   .hrow + .hrow { border-top: 1px solid #ffffff10; }
   .hlabel { font: 700 15px var(--cond); letter-spacing: 2.5px; text-transform: uppercase; padding-left: 22px; color: var(--dim); }
@@ -100,6 +100,14 @@
   .tile:hover { transform: scale(1.06); }
   .tile.sel { transform: scale(1.2); box-shadow: 0 0 0 3px #fff, 0 0 28px hsl(var(--h) 90% 60% / .8); z-index: 1; }
   .hrow:not(.on) .tile.sel { box-shadow: 0 0 0 2px #ffffff99; transform: scale(1.08); }
+  .tile.has-logo { background: radial-gradient(circle at 50% 40%, #2a2433, #0d0b12); }
+  .tile .logo-img { position: absolute; inset: 5px; width: calc(100% - 10px); height: calc(100% - 10px); object-fit: contain; filter: drop-shadow(0 2px 6px #000a); }
+  .tile.has-logo .ini, .tile.has-logo small { display: none; }
+  .tile .eq { z-index: 1; }
+  .np-art { position: relative; overflow: hidden; }
+  .np-art.has-logo { background: radial-gradient(circle at 50% 40%, #2a2433, #0d0b12); }
+  .np-art .logo-img { position: absolute; inset: 4px; width: calc(100% - 8px); height: calc(100% - 8px); object-fit: contain; }
+  .np-art.has-logo .ini { display: none; }
   .tile.off { --h: 260; background: #24202c; font-size: 26px; }
   .tile.custom::after { content: "★"; position: absolute; top: -5px; right: -5px; width: 18px; height: 18px; border-radius: 50%; background: var(--teal); color: #07060b; font-size: 11px; display: flex; align-items: center; justify-content: center; text-shadow: none; }
   .eq { position: absolute; top: 7px; left: 8px; display: flex; gap: 2px; align-items: flex-end; height: 12px; }
@@ -1218,6 +1226,26 @@ function initials(s) {
 function esc(s) { return String(s).replace(/[&<>"]/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c])); }
 const byName = (a, b) => a.name.localeCompare(b.name, undefined, { numeric: true });
 
+// Official station logos, shown straight from the GTA Wiki (gta.wiki) - not copied into this page.
+const LOGO_FILES = {
+  african: "AfroBankFM", afrobankfm: "AfroBankFM", backcountryradio: "BackCountryRadio",
+  circoloco: "CircoLocoRecordsRadio", circolocorecordsradio: "CircoLocoRecordsRadio", cocoteofm: "CocoteoFM",
+  dirtysouthclassics: "DirtySouthClassics", emotion: "Emotion983", emotion983: "Emotion983",
+  glorianabluesradio: "GlorianaBluesRadio", flashfm: "FlashFM", honeyfm: "HoneyFM", honeyfmliquidcity: "HoneyFM",
+  liquidcity: "HoneyFM", kaleidoscopefm: "KaleidoscopeFM", laola: "LaOla", radiolaola: "LaOla",
+  leonidajazzradio: "LeonidaJazzRadio", radioonu: "RadioOnU", stockyardfm: "StockyardFM", symphonyfm: "SymphonyFM",
+  thechamber: "TheChamber1066", thechamber1066: "TheChamber1066", thewipe: "TheWipe", vicecityfm: "ViceCityFM",
+  vcrr: "ViceCityRapRadio", vicecityrapradio: "ViceCityRapRadio", vrock: "VRock", wktt: "WKTTTalkRadio",
+  wktttalkradio: "WKTTTalkRadio", wwfm: "WorldWideFM", worldwidefm: "WorldWideFM", thevault: "TheVaultRadio",
+  thevaultradio: "TheVaultRadio", mudclub: "ThrillbillyMudClubRadio", thrillbillymudclubradio: "ThrillbillyMudClubRadio",
+  thesniperoflaperle: "TheSniperOfLaPerle"
+};
+function logoUrl(name) {
+  const f = LOGO_FILES[String(name).toLowerCase().replace(/[^a-z0-9]/g, "")];
+  return f ? `https://gta.wiki/images/thumb/${f}-GTAVI-Icon-RadioWheel.png/200px-${f}-GTAVI-Icon-RadioWheel.png` : "";
+}
+const logoImg = name => { const u = logoUrl(name); return u ? `<img class="logo-img" src="${u}" alt="" referrerpolicy="no-referrer" onerror="this.parentNode.classList.remove('has-logo');this.remove()">` : ""; };
+
 const ROWS = [
   { id: "radio", label: "Radio", kind: "Radio station" },
   { id: "talk", label: "On Demand", kind: "Podcast & talk" },
@@ -1262,8 +1290,9 @@ function renderHud() {
     const tiles = items.map((it, i) => {
       if (it.off) return `<button class="tile off ${UI.sel.radio === i ? "sel" : ""}" data-row="radio" data-i="${i}" title="Turn the radio off">&#9211;</button>`;
       const live = it === playing;
-      return `<button class="tile ${UI.sel[r.id] === i ? "sel" : ""} ${it.custom ? "custom" : ""} ${live && paused ? "paused" : ""}" style="--h:${hue(it.name)}" data-row="${r.id}" data-i="${i}" title="${esc(it.name)}">
-        ${live ? `<span class="eq"><i></i><i></i><i></i></span>` : ""}${esc(initials(it.name))}<small>${esc(it.name)}</small></button>`;
+      const logo = logoImg(it.name);
+      return `<button class="tile ${logo ? "has-logo" : ""} ${UI.sel[r.id] === i ? "sel" : ""} ${it.custom ? "custom" : ""} ${live && paused ? "paused" : ""}" style="--h:${hue(it.name)}" data-row="${r.id}" data-i="${i}" title="${esc(it.name)}">
+        ${logo}${live ? `<span class="eq"><i></i><i></i><i></i></span>` : ""}<span class="ini">${esc(initials(it.name))}</span><small>${esc(it.name)}</small></button>`;
     }).join("");
     const empty = r.id === "radio" && items.length === 1 ? `<div class="none">No stations yet${store.get("token", "") ? " — add some from the ⚙ menu" : ""}</div>` : "";
     return `<div class="hrow ${UI.row === r.id ? "on" : ""}" data-row="${r.id}"><div class="hlabel">${r.label}</div><div class="car">${tiles}${empty}</div></div>`;
@@ -1661,7 +1690,9 @@ function updateNowPlaying() {
   $("npTitle").textContent = label || t.name;
   $("npSub").innerHTML = radio ? `<span class="live">● LIVE</span> &nbsp;${esc(where)}` : esc(t.sub ? `${t.group} · ${t.sub}` : t.group);
   $("npArt").style.setProperty("--h", hue(where));
-  $("npArt").textContent = initials(where);
+  const lu = logoUrl(where);
+  $("npArt").classList.toggle("has-logo", !!lu);
+  $("npArt").innerHTML = (lu ? logoImg(where) : "") + `<span class="ini">${esc(initials(where))}</span>`;
   document.title = `${t.name} · Leonida Radio`;
   if ("mediaSession" in navigator) {
     navigator.mediaSession.metadata = new MediaMetadata({ title: t.name, artist: t.group, album: "Leonida Radio" });
