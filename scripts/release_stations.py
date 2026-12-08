@@ -9,7 +9,7 @@ import json, os, re, subprocess, sys, zipfile
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
-MANIFEST = ROOT / "release-stations.json"
+DELTA = ROOT / "_delta.json"
 AUDIO = re.compile(r"\.(mp3|ogg|oga|opus|wav|m4a|aac|flac|webm|weba|m4b)$", re.I)
 REPO = os.environ["GITHUB_REPOSITORY"]
 TAG = os.environ["TAG"]
@@ -53,10 +53,11 @@ def kind_from_name(name):
 
 
 def main(zips):
-    data = json.loads(MANIFEST.read_text("utf-8")) if MANIFEST.exists() else {"stations": []}
-    stations = {(s.get("cat", "radio"), s["name"]): s for s in data["stations"]}
+    stations = {}
     meta_file = Path(zips[0]).parent / "meta.json" if zips else None
     meta = json.loads(meta_file.read_text()) if meta_file and meta_file.exists() else {}
+    # random tag on asset names so two jobs running at once never overwrite each other's files
+    run_tag = os.environ.get("GITHUB_RUN_ID", "local")[-5:]
     existing = {a["name"] for a in json.loads(gh("release", "view", TAG, "-R", REPO, "--json", "assets", capture=True))["assets"]}
     work = ROOT / "_unpacked"
     work.mkdir(exist_ok=True)
@@ -82,17 +83,17 @@ def main(zips):
             for info, parts in zip(infos, raw):
                 station = rename or station_for(zip_name, parts)
                 base = parts[-1]
-                asset = safe(station) + "__" + safe(base)
+                asset = f"{safe(station)}__{run_tag}__{safe(base)}"
                 n = 2
                 while asset in existing:
                     stem, ext = os.path.splitext(safe(base))
-                    asset = f"{safe(station)}__{stem}-{n}{ext}"
+                    asset = f"{safe(station)}__{run_tag}__{stem}-{n}{ext}"
                     n += 1
                 dest = work / asset
                 with z.open(info) as src, open(dest, "wb") as out:
                     while chunk := src.read(1 << 20):
                         out.write(chunk)
-                gh("release", "upload", TAG, str(dest), "-R", REPO, "--clobber")
+                gh("release", "upload", TAG, str(dest), "-R", REPO)
                 existing.add(asset)
                 st = stations.setdefault((kind, station), {"name": station, "cat": kind, "tracks": []})
                 st["tracks"].append({
@@ -104,8 +105,7 @@ def main(zips):
                 dest.unlink()
                 added += 1
                 print(f"uploaded [{kind}] {station} / {base}")
-    data["stations"] = sorted(stations.values(), key=lambda s: (s.get("cat", "radio"), s["name"].lower()))
-    MANIFEST.write_text(json.dumps(data, indent=1, ensure_ascii=False) + "\n", encoding="utf-8")
+    DELTA.write_text(json.dumps({"stations": list(stations.values())}, indent=1, ensure_ascii=False), encoding="utf-8")
     print(f"added {added} songs")
 
 

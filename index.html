@@ -159,6 +159,13 @@
   .modal textarea { resize: vertical; min-height: 90px; }
   .add-rows { display: flex; flex-direction: column; gap: 8px; max-height: 46vh; overflow: auto; }
   .add-row { display: grid; grid-template-columns: 1fr 200px 30px; gap: 6px; align-items: center; }
+  .jobs { display: flex; flex-direction: column; gap: 6px; max-height: 22vh; overflow: auto; }
+  .jobs:empty { display: none; }
+  .job { display: flex; flex-direction: column; gap: 2px; padding: 8px 12px; border-radius: 10px; background: var(--panel2); border-left: 3px solid var(--orange); font-size: 13px; }
+  .job.ok { border-left-color: var(--teal); }
+  .job.bad { border-left-color: var(--pink); }
+  .job b { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .job span { color: var(--dim); }
   .seg { display: flex; gap: 4px; background: var(--panel2); border: 1px solid var(--line); border-radius: 999px; padding: 4px; align-self: flex-start; }
   .seg button { background: none; border: none; border-radius: 999px; padding: 7px 16px; font-weight: 700; color: var(--dim); }
   .seg button.on { background: var(--grad); color: #160d14; }
@@ -261,6 +268,7 @@
       <input id="tagIn" value="stations">
     </label>
     <div class="status" id="addStatus">Everyone will see the new station once it's done.</div>
+    <div class="jobs" id="jobs"></div>
     <div class="row2">
       <button class="btn primary" id="addGo">Add all</button>
     </div>
@@ -676,6 +684,44 @@ function addRow(focus) {
 addRow();
 setAddType("radio");
 $("addRow").onclick = () => addRow(true);
+// Every upload you start gets its own line here and runs on GitHub at the same time as the others.
+const JOBS = [];
+let polling = false;
+function renderJobs() {
+  $("jobs").innerHTML = JOBS.slice().reverse().map(j => {
+    const mins = Math.floor((Date.now() - j.started) / 60000);
+    let state;
+    if (!j.run) state = "Waiting for GitHub to start it...";
+    else if (j.run.status !== "completed") state = `Working (${mins} min so far)`;
+    else if (j.run.conclusion === "success") state = "Done! Refresh the page in about a minute to see it.";
+    else state = "Failed";
+    const cls = j.run && j.run.status === "completed" ? (j.run.conclusion === "success" ? "ok" : "bad") : "";
+    const link = j.run ? ` <a href="${j.run.html_url}" target="_blank" rel="noopener">${cls === "bad" ? "See what went wrong" : "Details"}</a>` : "";
+    return `<div class="job ${cls}"><b>${esc(j.label)}</b><span>${state}${link}</span></div>`;
+  }).join("");
+}
+async function pollJobs() {
+  if (polling) return;
+  polling = true;
+  while (JOBS.some(j => !j.run || j.run.status !== "completed")) {
+    await new Promise(res => setTimeout(res, 5000));
+    try {
+      const r = await gh(`/actions/workflows/${WORKFLOW}/runs?event=workflow_dispatch&per_page=20`);
+      if (!r.ok) continue;
+      const runs = ((await r.json()).workflow_runs || []).sort((a, b) => new Date(a.created_at) - new Date(b.created_at));
+      const claimed = new Set(JOBS.filter(j => j.run).map(j => j.run.id));
+      for (const j of JOBS) {
+        if (j.run) { const fresh = runs.find(x => x.id === j.run.id); if (fresh) j.run = fresh; continue; }
+        const match = runs.find(x => !claimed.has(x.id) && new Date(x.created_at).getTime() >= j.started - 30000);
+        if (match) { j.run = match; claimed.add(match.id); }
+      }
+    } catch {}
+    renderJobs();
+  }
+  polling = false;
+}
+setInterval(() => { if (JOBS.length) renderJobs(); }, 30000);
+
 $("addGo").onclick = async () => {
   const items = [...$("addRows").children].map(r => ({
     url: r.querySelector(".r-url").value.trim(),
@@ -685,46 +731,24 @@ $("addGo").onclick = async () => {
   const tag = $("tagIn").value.trim() || "stations";
   const bad = items.find(i => !/^https?:\/\//.test(i.url));
   if (!items.length || bad) { adminStatus("addStatus", bad ? `This doesn't look like a link: ${bad.url}` : "Paste at least one link.", "bad"); return; }
-  const links = items;
   $("addGo").disabled = true;
   adminStatus("addStatus", "Starting...");
-  const started = Date.now();
   try {
     const r = await gh(`/actions/workflows/${WORKFLOW}/dispatches`, { method: "POST", body: JSON.stringify({ ref: "main", inputs: { items: JSON.stringify(items), tag } }) });
     if (r.status !== 204) {
-      const msg = r.status === 403 ? "Your token needs Actions: Read and write for this repo." : r.status === 401 ? "Token expired or invalid. Log out and log in again." : "GitHub said " + r.status;
-      throw new Error(msg);
+      throw new Error(r.status === 403 ? "Your token needs Actions: Read and write for this repo." : r.status === 401 ? "Token expired or invalid. Log out and log in again." : "GitHub said " + r.status);
     }
+    const section = { radio: "Radio", music: "Music", talk: "Podcasts & talk" }[addType];
+    JOBS.push({ started: Date.now(), label: `${section}: ${items.map(i => i.name || i.url.split("/").pop()).join(", ")}`, run: null });
     $("addRows").innerHTML = ""; addRow();
-    // follow the run
-    let run = null;
-    for (let i = 0; i < 360; i++) {
-      await new Promise(res => setTimeout(res, 5000));
-      const rr = await gh(`/actions/workflows/${WORKFLOW}/runs?event=workflow_dispatch&per_page=5`);
-      if (!rr.ok) continue;
-      const runs = (await rr.json()).workflow_runs || [];
-      run = runs.find(x => new Date(x.created_at).getTime() >= started - 60000) || run;
-      if (!run) { adminStatus("addStatus", "Waiting for GitHub to start the job..."); continue; }
-      const mins = Math.floor((Date.now() - started) / 60000);
-      if (run.status !== "completed") {
-        $("addStatus").innerHTML = `Working on ${links.length > 1 ? links.length + " uploads" : "it"} (${mins} min so far). Big zips take a few minutes. <a href="${run.html_url}" target="_blank" rel="noopener">Watch it on GitHub</a>`;
-        continue;
-      }
-      if (run.conclusion === "success") {
-        $("addStatus").innerHTML = `Done! The site updates in about a minute, then refresh the page to see the station.`;
-        $("addStatus").className = "status ok";
-      } else {
-        $("addStatus").innerHTML = `The job failed. <a href="${run.html_url}" target="_blank" rel="noopener">See what went wrong</a>`;
-        $("addStatus").className = "status bad";
-      }
-      break;
-    }
+    adminStatus("addStatus", "Started. You can add more right away, even to another section.", "ok");
+    renderJobs();
+    pollJobs();
   } catch (err) {
     adminStatus("addStatus", err.message, "bad");
   }
   $("addGo").disabled = false;
 };
-
 
 /* ---------- admin: edit hosted stations ---------- */
 let draft = null;
