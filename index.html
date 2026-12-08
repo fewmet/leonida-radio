@@ -106,6 +106,15 @@
     box-shadow: inset 0 0 0 2px #ffffff38, 0 6px 16px #0008;
   }
   .st.has-logo .disc { display: none; }
+  /* no official icon: a cover-art style card with the full name instead of initials */
+  .st .disc.cover {
+    inset: 3px; border-radius: 14px; flex-direction: column; gap: 3px; padding: 6px;
+    font: 700 11.5px/1.05 var(--cond); letter-spacing: .6px; text-transform: uppercase; text-align: center;
+    background: linear-gradient(155deg, hsl(var(--h) 70% 52%), hsl(calc(var(--h) + 50) 65% 24%));
+    box-shadow: inset 0 0 0 1px #ffffff30, inset 0 -18px 24px #0005, 0 6px 16px #0009;
+    overflow: hidden; word-break: break-word;
+  }
+  .st .disc.cover em { font-style: normal; font-size: 15px; opacity: .85; }
   .st .logo-img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: contain; filter: drop-shadow(0 3px 8px #000c); pointer-events: none; }
   .st.off .disc { background: radial-gradient(circle at 35% 30%, #3a3446, #15121b 75%); font-size: 30px; }
   .st.custom::after { content: "★"; position: absolute; top: 0; right: 0; width: 18px; height: 18px; border-radius: 50%; background: var(--teal); color: #07060b; font-size: 11px; display: flex; align-items: center; justify-content: center; }
@@ -488,7 +497,7 @@ function addFiles(entries) {
     const parts = path.split("/").filter(Boolean);
     const { cat, group } = e.group ? { cat: e.cat || "radio", group: e.group } : categorize(parts);
     const map = CATS[cat];
-    if (!map.has(group)) map.set(group, { name: group, cat, tracks: [], custom: !!e.custom });
+    if (!map.has(group)) map.set(group, { name: group, cat, tracks: [], custom: !!e.custom, backing: !!e.backing });
     map.get(group).tracks.push({ file, url: e.url, size, path, name: e.title || prettify(file ? file.name : path.split("/").pop()), group, cat, key, hosted: !!e.hosted, role: e.role || roleOf(e.sub || ""), sub: e.sub || "" });
     added++;
   }
@@ -623,10 +632,25 @@ function zipPlace(root, path) {
   if (dirs[0] && dirs[0].toLowerCase() === root.toLowerCase()) dirs.shift();
   const r = root.trim();
   const cat = /^radio$/i.test(r) ? "radio" : /^music$/i.test(r) ? "music" : /podcast|talk/i.test(r) ? "talk" : /radio/i.test(r) ? "radio" : "music";
+  const radioTalk = cat === "talk" && dirs.length > 1 && /^radio talk$/i.test(dirs[0]);
   while (dirs.length > 1 && /^(stations?|shows?|radio talk|talk|podcasts?|programs?)$/i.test(dirs[0])) dirs.shift();
   if (cat === "radio" && dirs[0] && /\bads?\b|promo|commercial/i.test(dirs[0])) return { cat, ad: true };
-  return { cat, group: dirs[0] || root, sub: dirs.slice(1).join(" / ") };
+  const fixed = dirs.map(renamed);
+  const group = fixed[0] || root, sub = fixed.slice(1).join(" / ");
+  // "Podcasts and talk/Radio talk/<station>" is what a talk or music station says on air,
+  // not an On Demand show: it goes on that station (News stays behind for bulletins).
+  if (radioTalk) {
+    if (/^news$/i.test(group)) return { cat: "talk", group, sub, backing: true };
+    return { cat: "radio", group: group.replace(/\s+-\s+.*$/, ""), sub, role: "talk" };
+  }
+  // In the game these are On Demand playlists, not radio stations
+  if (cat === "radio" && ON_DEMAND.has(group.toLowerCase())) return { cat: "talk", group, sub };
+  return { cat, group, sub };
 }
+// folder names in the zips that the game calls something else
+const RENAMES = { "haitian mixtape": "The Sniper of La Perle" };
+const renamed = d => RENAMES[d.trim().toLowerCase()] || d;
+const ON_DEMAND = new Set(["the sniper of la perle"]);
 const SHARED_ADS = [];
 
 // When the page is opened by "Start Leonida Radio.bat", the zips sitting next to it are
@@ -684,7 +708,7 @@ async function addZips(files) {
           if (!seen.has(key)) { seen.add(key); SHARED_ADS.push({ file, path, name: prettify(base), group: "Ad break", cat: "radio", key, role: "ad", sub: "" }); }
           continue;
         }
-        entries.push({ file, path, group: place.group, cat: place.cat, sub: place.sub });
+        entries.push({ file, path, group: place.group, cat: place.cat, sub: place.sub, role: place.role, backing: place.backing });
       }
       total += addFiles(entries);
     } catch (err) {
@@ -1255,10 +1279,10 @@ const ROWS = [
 const UI = { row: "radio", sel: { radio: 0, talk: 0, music: 0 }, menu: store.get("menu", true), q: "" };
 
 function rowItems(id) {
-  const list = [...CATS[id].values()].sort(byName);
+  const list = [...CATS[id].values()].filter(g => !g.backing).sort(byName);
   return id === "radio" ? [{ off: true, name: "Radio off" }, ...list] : list;
 }
-function visibleRows() { return ROWS.filter(r => r.id === "radio" || CATS[r.id].size); }
+function visibleRows() { return ROWS.filter(r => r.id === "radio" || rowItems(r.id).length); }
 function selItem(id = UI.row) {
   const items = rowItems(id);
   UI.sel[id] = Math.max(0, Math.min(UI.sel[id], items.length - 1));
@@ -1273,8 +1297,9 @@ function renderAll() {
   const n = c => [...CATS[c].values()].reduce((a, g) => a + g.tracks.length, 0);
   const parts = [];
   if (CATS.radio.size) parts.push(`${CATS.radio.size} station${CATS.radio.size > 1 ? "s" : ""}`);
-  if (CATS.talk.size) parts.push(`${CATS.talk.size} show${CATS.talk.size > 1 ? "s" : ""}`);
-  if (n("music")) parts.push(`${n("music")} songs`);
+  const shows = rowItems("talk").length;
+  if (shows) parts.push(`${shows} on demand`);
+  if (n("music")) parts.push(`${n("music")} song${n("music") > 1 ? "s" : ""}`);
   $("counts").textContent = parts.join(" · ");
   if (!visibleRows().some(r => r.id === UI.row)) UI.row = "radio";
   if (!$("atLocal").hidden) renderLocal();
@@ -1318,7 +1343,7 @@ function renderHud() {
     strip.innerHTML = items.map((it, i) => {
       if (it.off) return `<button class="st off" style="--h:260" data-i="${i}" title="Turn the radio off"><span class="disc">&#9211;</span></button>`;
       const logo = logoImg(it.name);
-      return `<button class="st ${logo ? "has-logo" : ""} ${it.custom ? "custom" : ""}" style="--h:${hue(it.name)}" data-i="${i}" title="${esc(it.name)}">${logo}<span class="disc">${esc(initials(it.name))}</span><span class="eq"><i></i><i></i><i></i></span></button>`;
+      return `<button class="st ${logo ? "has-logo" : ""} ${it.custom ? "custom" : ""}" style="--h:${hue(it.name)}" data-i="${i}" title="${esc(it.name)}">${logo}<span class="disc cover"><em>${UI.row === "talk" ? "&#127897;" : "&#9835;"}</em>${esc(it.name)}</span><span class="eq"><i></i><i></i><i></i></span></button>`;
     }).join("") + (UI.row === "radio" && items.length === 1 ? `<div class="none">No stations yet${store.get("token", "") ? " — add some from the ⚙ menu" : ""}</div>` : "");
     strip.querySelectorAll(".st").forEach(el => el.onclick = () => {
       if (el.classList.contains("gone")) return;
@@ -1396,7 +1421,7 @@ function renderCaption() {
   const live = it === playing && !audio.paused;
   state.textContent = live ? (UI.row === "radio" ? "LIVE" : "PLAYING") : UI.row === "radio" ? "TUNE IN" : "PRESS ENTER";
   state.className = "cap-state" + (live ? " live" : "");
-  if (it === playing && curTrack) $("capSub").innerHTML = UI.row === "radio" && curTrack.role && curTrack.role !== "song" && curTrack.cat !== "talk"
+  if (it === playing && curTrack) $("capSub").innerHTML = UI.row === "radio" && curTrack.role && curTrack.role !== "song" && curTrack.role !== "talk" && curTrack.cat !== "talk"
     ? `<b>${{ dj: "DJ on air", intro: "DJ on air", outro: "DJ on air", link: "DJ on air", id: "Station ID", ad: "Ad break", bed: "On air" }[curTrack.role] || "On air"}</b>`
     : `&#9835; <b>${esc(curTrack.name)}</b>`;
   else if (UI.row === "radio") $("capSub").textContent = `${it.tracks.length} track${it.tracks.length > 1 ? "s" : ""}`;
@@ -1415,7 +1440,7 @@ function renderPhone() {
   const q = UI.q.toLowerCase();
   const programmed = UI.row === "radio" && isProgrammed(it);
   const list = programmed ? stationPools(it).songs : it.tracks;
-  $("phKind").textContent = UI.row === "radio" ? (programmed ? (list[0] && list[0].cat === "talk" ? "Shows on this station" : "Songs on this station") : "On this station") : row.kind;
+  $("phKind").textContent = UI.row === "radio" ? (programmed ? (list[0] && (list[0].cat === "talk" || list[0].role === "talk") ? "Shows on this station" : "Songs on this station") : "On this station") : row.kind;
   $("phActions").innerHTML = UI.row === "radio"
     ? `<button class="btn primary" data-a="tune">Tune in</button>`
     : `<button class="btn primary" data-a="play">Play</button>`;
@@ -1554,6 +1579,8 @@ function stationPools(st) {
   if (st._pools && st._pools.n === st.tracks.length + CATS.talk.size + SHARED_ADS.length) return st._pools;
   const by = (...r) => st.tracks.filter(t => r.includes(t.role));
   let songs = by("song");
+  const talkSegs = by("talk");
+  if (!songs.length && talkSegs.length) songs = talkSegs;     // talk stations (WKTT, The Wipe)
   if (!songs.length) {
     // talk stations: use their shows from the On Demand zip if it's loaded
     const talk = [...CATS.talk.values()].find(g => g.name.toLowerCase() === st.name.toLowerCase() || g.name.toLowerCase().startsWith(st.name.toLowerCase() + " "));
@@ -1566,7 +1593,7 @@ function stationPools(st) {
   const news = CATS.talk.get("News");
   return st._pools = {
     n: st.tracks.length + CATS.talk.size + SHARED_ADS.length,
-    songs, intros, outros, links: by("link"), dj: by("dj"), id: by("id"),
+    songs, intros, outros, links: by("link"), dj: songs === talkSegs ? by("dj") : [...by("dj"), ...talkSegs], id: by("id"),
     ad: own.length ? own : SHARED_ADS, news: news ? news.tracks : []
   };
 }
