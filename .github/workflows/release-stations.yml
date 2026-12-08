@@ -7,9 +7,14 @@ on:
     types: [published]
   workflow_dispatch:
     inputs:
+      items:
+        description: 'Stations as JSON: [{"url": "...", "type": "radio|talk|music", "name": "optional"}]'
+        required: false
+        default: ""
       url:
-        description: "Links to station zips (imgur.gg page links or direct download links), separated by spaces"
-        required: true
+        description: "Or just links to station zips (imgur.gg page links or direct links), separated by spaces"
+        required: false
+        default: ""
       tag:
         description: "Release to store the songs in (made if it doesn't exist)"
         required: false
@@ -41,24 +46,12 @@ jobs:
 
       - name: Get the zips
         env:
-          URL: ${{ inputs.url }}
+          ITEMS: ${{ inputs.items }}
+          URLS: ${{ inputs.url }}
         run: |
           mkdir -p _incoming
-          if [ -n "$URL" ]; then
-            # one or more links, separated by spaces, commas or new lines
-            for LINK in $(echo "$URL" | tr ',' ' '); do
-              # imgur.gg share pages (imgur.gg/f/ID): find the direct b.imgur.gg file link on the page
-              if echo "$LINK" | grep -qE '^https?://(www\.)?imgur\.gg/f/'; then
-                DIRECT=$(curl -fsL "$LINK" | grep -oE 'https://b\.imgur\.gg/[^"<> ]+' | head -1 || true)
-                if [ -z "$DIRECT" ]; then echo "::error::Couldn't find the file link on $LINK. Use the b.imgur.gg link from its View File button instead."; exit 1; fi
-                echo "Resolved $LINK -> $DIRECT"
-                LINK="$DIRECT"
-              fi
-              NAME=$(python3 -c "import os,sys,re,urllib.parse as u; n=os.path.basename(u.unquote(u.urlparse(sys.argv[1]).path)); n=re.sub(r'^[A-Za-z0-9]{6,8}-','',n) if 'imgur.gg' in sys.argv[1] else n; n=n.replace('_',' '); n=re.sub(r'[^A-Za-z0-9._ -]','',n) or 'Station'; print(n if n.lower().endswith('.zip') else n+'.zip')" "$LINK")
-              [ -e "_incoming/$NAME" ] && NAME="${NAME%.zip} 2.zip"
-              echo "Downloading $NAME"
-              curl -fL --retry 3 -o "_incoming/$NAME" "$LINK"
-            done
+          if [ -n "$ITEMS$URLS" ]; then
+            python3 scripts/fetch_links.py
           else
             gh release download "$TAG" -R "$GITHUB_REPOSITORY" --pattern "*.zip" --pattern "*.ZIP" -D _incoming || true
           fi
@@ -68,9 +61,10 @@ jobs:
         run: python scripts/release_stations.py _incoming/*.zip
 
       - name: Remove the original zips from the release
-        if: ${{ !inputs.url }}
+        if: ${{ github.event_name == 'release' }}
         run: |
-          for f in _incoming/*; do
+          for f in _incoming/*.zip _incoming/*.ZIP; do
+            [ -e "$f" ] || continue
             gh release delete-asset "$TAG" "$(basename "$f")" -R "$GITHUB_REPOSITORY" -y || true
           done
 

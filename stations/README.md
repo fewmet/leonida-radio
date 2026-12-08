@@ -33,7 +33,9 @@ A release holds up to 1000 files, so use a new release (`stations-2`, ...) for e
 
 ### From the site (admin panel)
 
-Click the gear button at the top right of the site, log in with your token, paste an imgur.gg link (the normal `imgur.gg/f/...` link works) and click **Add station**. The panel shows progress and tells you when it's done.
+Click the gear button at the top right of the site and log in with your token. On **Add stations**, each row is one upload: pick **Radio station**, **Podcast / talk** or **Music**, paste its imgur.gg link (the normal `imgur.gg/f/...` link works), and optionally type a name. Click **+ Another one** for more rows, then **Add all**. Everything is processed in one job, and the panel tells you when it's done.
+
+Zips attached to a release are radio stations unless the zip name has `(podcast)`, `(talk)` or `(music)` in it, e.g. `My Show (podcast).zip`.
 
 Making the token (one time):
 

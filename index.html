@@ -157,6 +157,11 @@
   .modal h2 { margin: 0; font-size: 20px; }
   .modal label { font-size: 13px; color: var(--dim); display: flex; flex-direction: column; gap: 5px; }
   .modal textarea { resize: vertical; min-height: 90px; }
+  .add-rows { display: flex; flex-direction: column; gap: 8px; max-height: 46vh; overflow: auto; }
+  .add-row { display: grid; grid-template-columns: 150px 1fr 160px 30px; gap: 6px; align-items: center; }
+  .add-row button { background: none; border: none; color: var(--dim); font-size: 18px; }
+  .add-row button:hover { color: var(--pink); }
+  @media (max-width: 760px) { .add-row { grid-template-columns: 1fr 1fr; } }
   .modal input, .modal textarea {
     background: var(--panel2); border: 1px solid var(--line); border-radius: 10px;
     color: var(--text); padding: 9px 12px; font: inherit;
@@ -230,21 +235,21 @@
       <button class="btn primary" id="loginGo">Log in</button>
     </div>
   </div>
-  <div class="modal" id="adminPanel" hidden>
+  <div class="modal wide" id="adminPanel" hidden>
     <div class="atabs">
-      <button data-at="add" class="on">Add station</button>
+      <button data-at="add" class="on">Add stations</button>
       <button data-at="edit">Edit stations</button>
     </div>
     <div id="atAdd">
-    <label>imgur.gg links (or any direct links to zips), one per line
-      <textarea id="linkIn" rows="4" placeholder="https://imgur.gg/f/...&#10;https://imgur.gg/f/..."></textarea>
-    </label>
+    <div class="status">Each line becomes its own station, show or music folder. A zip with folders inside makes one per folder.</div>
+    <div class="add-rows" id="addRows"></div>
+    <button class="btn" id="addRow" style="align-self:flex-start">+ Another one</button>
     <label>Release to store it in
       <input id="tagIn" value="stations">
     </label>
     <div class="status" id="addStatus">Everyone will see the new station once it's done.</div>
     <div class="row2">
-      <button class="btn primary" id="addGo">Add station</button>
+      <button class="btn primary" id="addGo">Add all</button>
     </div>
     </div>
     <div id="atEdit" hidden>
@@ -253,6 +258,9 @@
       </label>
       <label>Station name
         <input id="edName">
+      </label>
+      <label>Shows up under
+        <select id="edType"><option value="radio">Radio</option><option value="talk">Podcasts &amp; talk</option><option value="music">Music</option></select>
       </label>
       <label class="check"><input type="checkbox" id="edHide"> Hide this whole station</label>
       <div class="ed-head">
@@ -354,7 +362,7 @@ function addFiles(entries) {
     if (seen.has(key)) continue;
     seen.add(key);
     const parts = path.split("/").filter(Boolean);
-    const { cat, group } = e.group ? { cat: "radio", group: e.group } : categorize(parts);
+    const { cat, group } = e.group ? { cat: e.cat || "radio", group: e.group } : categorize(parts);
     const map = CATS[cat];
     if (!map.has(group)) map.set(group, { name: group, cat, tracks: [], custom: !!e.custom });
     map.get(group).tracks.push({ file, url: e.url, size, path, name: e.title || prettify(file ? file.name : path.split("/").pop()), group, cat, key, hosted: !!e.hosted });
@@ -545,26 +553,30 @@ async function loadHosted() {
 }
 
 const trackId = t => t.url || t.path;
+const editKey = st => (st.cat && st.cat !== "radio" ? st.cat + ":" : "") + st.name;
 
 function applyHosted() {
   // take out the hosted tracks, then add them back with the edits applied
-  for (const [name, st] of [...CATS.radio]) {
-    st.tracks.filter(t => t.hosted).forEach(t => seen.delete(t.key));
-    st.tracks = st.tracks.filter(t => !t.hosted);
-    if (!st.tracks.length) CATS.radio.delete(name);
+  for (const map of Object.values(CATS)) {
+    for (const [name, st] of [...map]) {
+      st.tracks.filter(t => t.hosted).forEach(t => seen.delete(t.key));
+      st.tracks = st.tracks.filter(t => !t.hosted);
+      if (!st.tracks.length) map.delete(name);
+    }
   }
   const entries = [];
   for (const st of HOSTED) {
-    const e = EDITS.stations[st.name] || {};
+    const e = EDITS.stations[editKey(st)] || {};
     if (e.hidden) continue;
     const name = (e.name || "").trim() || st.name;
+    const cat = CATS[e.cat] ? e.cat : (CATS[st.cat] ? st.cat : "radio");
     for (const t of st.tracks || []) {
       const te = (e.tracks || {})[trackId(t)] || {};
       if (te.hidden) continue;
       entries.push({
         path: "hosted/" + trackId(t),
         url: t.url || SITE + t.path.split("/").map(encodeURIComponent).join("/"),
-        size: t.size, title: (te.name || "").trim() || t.title || prettify(t.name), group: name, hosted: true
+        size: t.size, title: (te.name || "").trim() || t.title || prettify(t.name), group: name, cat, hosted: true
       });
     }
   }
@@ -598,7 +610,7 @@ function showAdmin() {
   $("adminLogin").hidden = logged;
   $("adminPanel").hidden = !logged;
   $("adminBg").classList.add("on");
-  (logged ? $("linkIn") : $("tokenIn")).focus();
+  (logged ? $("addRows").querySelector(".r-url") : $("tokenIn")).focus();
 }
 $("adminBtn").onclick = showAdmin;
 document.querySelectorAll("[data-close]").forEach(b => b.onclick = () => $("adminBg").classList.remove("on"));
@@ -623,22 +635,43 @@ $("loginGo").onclick = async () => {
 };
 $("tokenIn").onkeydown = e => { if (e.key === "Enter") $("loginGo").click(); };
 $("logout").onclick = () => { store.set("token", ""); renderAll(); showAdmin(); };
+const TYPES = { radio: "Radio station", talk: "Podcast / talk", music: "Music" };
+function addRow(focus) {
+  const row = document.createElement("div");
+  row.className = "add-row";
+  row.innerHTML = `<select>${Object.entries(TYPES).map(([k, v]) => `<option value="${k}">${v}</option>`).join("")}</select>
+    <input class="r-url" placeholder="https://imgur.gg/f/...">
+    <input class="r-name" placeholder="Name (optional)">
+    <button title="Remove">&times;</button>`;
+  const prev = $("addRows").lastElementChild;
+  if (prev) row.querySelector("select").value = prev.querySelector("select").value;
+  row.querySelector("button").onclick = () => { row.remove(); if (!$("addRows").children.length) addRow(); };
+  row.querySelector(".r-url").onkeydown = e => { if (e.key === "Enter") { e.preventDefault(); addRow(true); } };
+  $("addRows").appendChild(row);
+  if (focus) row.querySelector(".r-url").focus();
+}
+addRow();
+$("addRow").onclick = () => addRow(true);
 $("addGo").onclick = async () => {
-  const links = $("linkIn").value.split(/[\s,]+/).filter(Boolean);
+  const items = [...$("addRows").children].map(r => ({
+    url: r.querySelector(".r-url").value.trim(),
+    type: r.querySelector("select").value,
+    name: r.querySelector(".r-name").value.trim()
+  })).filter(i => i.url);
   const tag = $("tagIn").value.trim() || "stations";
-  const badLink = links.find(l => !/^https?:\/\//.test(l));
-  if (!links.length || badLink) { adminStatus("addStatus", badLink ? `This doesn't look like a link: ${badLink}` : "Paste at least one link.", "bad"); return; }
-  const url = links.join(" ");
+  const bad = items.find(i => !/^https?:\/\//.test(i.url));
+  if (!items.length || bad) { adminStatus("addStatus", bad ? `This doesn't look like a link: ${bad.url}` : "Paste at least one link.", "bad"); return; }
+  const links = items;
   $("addGo").disabled = true;
   adminStatus("addStatus", "Starting...");
   const started = Date.now();
   try {
-    const r = await gh(`/actions/workflows/${WORKFLOW}/dispatches`, { method: "POST", body: JSON.stringify({ ref: "main", inputs: { url, tag } }) });
+    const r = await gh(`/actions/workflows/${WORKFLOW}/dispatches`, { method: "POST", body: JSON.stringify({ ref: "main", inputs: { items: JSON.stringify(items), tag } }) });
     if (r.status !== 204) {
       const msg = r.status === 403 ? "Your token needs Actions: Read and write for this repo." : r.status === 401 ? "Token expired or invalid. Log out and log in again." : "GitHub said " + r.status;
       throw new Error(msg);
     }
-    $("linkIn").value = "";
+    $("addRows").innerHTML = ""; addRow();
     // follow the run
     let run = null;
     for (let i = 0; i < 360; i++) {
@@ -650,7 +683,7 @@ $("addGo").onclick = async () => {
       if (!run) { adminStatus("addStatus", "Waiting for GitHub to start the job..."); continue; }
       const mins = Math.floor((Date.now() - started) / 60000);
       if (run.status !== "completed") {
-        $("addStatus").innerHTML = `Working on ${links.length > 1 ? links.length + " zips" : "it"} (${mins} min so far). Big zips take a few minutes. <a href="${run.html_url}" target="_blank" rel="noopener">Watch it on GitHub</a>`;
+        $("addStatus").innerHTML = `Working on ${links.length > 1 ? links.length + " uploads" : "it"} (${mins} min so far). Big zips take a few minutes. <a href="${run.html_url}" target="_blank" rel="noopener">Watch it on GitHub</a>`;
         continue;
       }
       if (run.conclusion === "success") {
@@ -667,12 +700,12 @@ $("addGo").onclick = async () => {
   }
   $("addGo").disabled = false;
 };
-$("linkIn").onkeydown = e => { if (e.key === "Enter" && (e.ctrlKey || e.metaKey)) $("addGo").click(); };
+
 
 /* ---------- admin: edit hosted stations ---------- */
 let draft = null;
 const clone = o => JSON.parse(JSON.stringify(o));
-function edStation() { return HOSTED.find(s => s.name === $("edSel").value); }
+function edStation() { return HOSTED.find(s => editKey(s) === $("edSel").value); }
 function edEntry(create) {
   const name = $("edSel").value;
   if (!draft.stations[name] && create) draft.stations[name] = {};
@@ -684,7 +717,8 @@ function prune(ed) {
   for (const [name, e] of Object.entries(ed.stations || {})) {
     const o = {};
     if (e.hidden) o.hidden = true;
-    if ((e.name || "").trim() && e.name.trim() !== name) o.name = e.name.trim();
+    if (e.cat) o.cat = e.cat;
+    if ((e.name || "").trim()) o.name = e.name.trim();
     const tr = {};
     for (const [id, t] of Object.entries(e.tracks || {})) {
       const x = {};
@@ -701,19 +735,20 @@ function edRenderStations() {
   const sel = $("edSel");
   const prev = sel.value;
   sel.innerHTML = HOSTED.length
-    ? HOSTED.map(s => { const e = draft.stations[s.name] || {}; return `<option value="${esc(s.name)}">${esc((e.name || "").trim() || s.name)}${e.hidden ? " (hidden)" : ""} · ${s.tracks.length} songs</option>`; }).join("")
+    ? HOSTED.map(s => { const e = draft.stations[editKey(s)] || {}; const c = e.cat || s.cat || "radio"; return `<option value="${esc(editKey(s))}">${esc((e.name || "").trim() || s.name)} · ${TYPES[c]}${e.hidden ? " (hidden)" : ""} · ${s.tracks.length} files</option>`; }).join("")
     : `<option value="">No hosted stations yet</option>`;
-  if (HOSTED.some(s => s.name === prev)) sel.value = prev;
+  if (HOSTED.some(s => editKey(s) === prev)) sel.value = prev;
   edRenderStation();
 }
 function edRenderStation() {
   const st = edStation();
   const dis = !st;
-  ["edName", "edHide", "edFilter", "edShowAll", "edHideAll", "edSave", "edUndo"].forEach(id => $(id).disabled = dis);
+  ["edName", "edType", "edHide", "edFilter", "edShowAll", "edHideAll", "edSave", "edUndo"].forEach(id => $(id).disabled = dis);
   if (!st) { $("edList").innerHTML = ""; $("edName").value = ""; return; }
   const e = edEntry(false);
   $("edName").value = (e.name || "").trim() || st.name;
   $("edHide").checked = !!e.hidden;
+  $("edType").value = e.cat || st.cat || "radio";
   edRenderTracks();
 }
 function edRenderTracks() {
@@ -748,6 +783,7 @@ function edOpen() {
 }
 $("edSel").onchange = () => { $("edFilter").value = ""; edRenderStation(); };
 $("edName").onchange = () => { const st = edStation(); const v = $("edName").value.trim(); edEntry(true).name = v && v !== st.name ? v : ""; edRenderStations(); edMark(); };
+$("edType").onchange = () => { const st = edStation(); const v = $("edType").value; edEntry(true).cat = v !== (st.cat || "radio") ? v : ""; edRenderStations(); edMark(); };
 $("edHide").onchange = () => { edEntry(true).hidden = $("edHide").checked; edRenderStations(); edMark(); };
 $("edFilter").oninput = edRenderTracks;
 function edSetAll(hidden) {
@@ -793,7 +829,7 @@ function setAdminTab(t) {
   document.querySelectorAll(".atabs button").forEach(b => b.classList.toggle("on", b.dataset.at === t));
   $("atAdd").hidden = t !== "add";
   $("atEdit").hidden = t !== "edit";
-  $("adminPanel").classList.toggle("wide", t === "edit");
+
   if (t === "edit") edOpen();
 }
 document.querySelectorAll(".atabs button").forEach(b => b.onclick = () => {
@@ -889,7 +925,7 @@ function renderRadio() {
 function renderList(cat) {
   const v = $("v-" + cat);
   const groups = [...CATS[cat].values()].sort((a, b) => a.name.localeCompare(b.name, undefined, { numeric: true }));
-  if (!groups.length) { v.innerHTML = emptyState(cat === "talk" ? "podcasts or talk" : "music"); return; }
+  if (!groups.length) { v.innerHTML = store.get("token", "") ? emptyState(cat === "talk" ? "podcasts or talk" : "music") : `<div class="empty"><h2>Nothing here yet</h2><p>Check back soon.</p></div>`; return; }
   if (!selGroup[cat] || !CATS[cat].has(selGroup[cat])) selGroup[cat] = groups[0].name;
   const q = query[cat].toLowerCase();
   const list = q
