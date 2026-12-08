@@ -8,7 +8,7 @@ on:
   workflow_dispatch:
     inputs:
       url:
-        description: "Direct download link to a station zip"
+        description: "Link to a station zip (imgur.gg page link or direct download link)"
         required: true
       tag:
         description: "Release to store the songs in (made if it doesn't exist)"
@@ -45,6 +45,13 @@ jobs:
         run: |
           mkdir -p _incoming
           if [ -n "$URL" ]; then
+            # imgur.gg share pages (imgur.gg/f/ID): find the direct b.imgur.gg file link on the page
+            if echo "$URL" | grep -qE '^https?://(www\.)?imgur\.gg/f/'; then
+              DIRECT=$(curl -fsL "$URL" | grep -oE 'https://b\.imgur\.gg/[^"<> ]+' | head -1 || true)
+              if [ -z "$DIRECT" ]; then echo "::error::Couldn't find the file link on that imgur.gg page. Use the b.imgur.gg link from the View File button instead."; exit 1; fi
+              echo "Resolved $URL -> $DIRECT"
+              URL="$DIRECT"
+            fi
             NAME=$(python3 -c "import os,sys,re,urllib.parse as u; n=os.path.basename(u.unquote(u.urlparse(sys.argv[1]).path)); n=re.sub(r'^[A-Za-z0-9]{6,8}-','',n) if 'imgur.gg' in sys.argv[1] else n; n=n.replace('_',' '); n=re.sub(r'[^A-Za-z0-9._ -]','',n) or 'Station'; print(n if n.lower().endswith('.zip') else n+'.zip')" "$URL")
             curl -fL --retry 3 -o "_incoming/$NAME" "$URL"
           else

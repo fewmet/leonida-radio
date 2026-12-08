@@ -31,6 +31,19 @@ Use a GitHub Release instead of this folder:
 
 A release holds up to 1000 files, so use a new release (`stations-2`, ...) for each big batch.
 
+### From the site (admin panel)
+
+Click the gear button at the top right of the site, log in with your token, paste an imgur.gg link (the normal `imgur.gg/f/...` link works) and click **Add station**. The panel shows progress and tells you when it's done.
+
+Making the token (one time):
+
+1. Go to github.com/settings/personal-access-tokens/new
+2. **Token name**: `Leonida Radio admin`
+3. **Expiration**: pick how long it should last (you'll need a new one when it runs out).
+4. **Repository access**: choose **Only select repositories**, then pick `fewmet/leonida-radio`.
+5. **Permissions > Repository permissions > Actions**: set to **Read and write**. Leave everything else alone.
+6. Click **Generate token**, copy it, and paste it into the site's admin login.
+
 ### From a download link
 
 If your zip is already online somewhere with a **direct** download link (the link downloads the zip itself, not a page with a download button):
