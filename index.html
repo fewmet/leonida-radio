@@ -582,6 +582,9 @@ const ZipReader = {
     if (h.getUint32(0, true) !== 0x04034b50) throw new Error("damaged zip entry");
     const start = ent.local + 30 + h.getUint16(26, true) + h.getUint16(28, true);
     const raw = file.slice(start, start + ent.comp);
+    if (!(raw instanceof Blob)) {                                    // zip served by the launcher
+      if (ent.method === 0) return new Blob([await raw.arrayBuffer()], { type });
+    }
     if (ent.method === 0) return raw.slice(0, raw.size, type);       // stored: read straight from disk
     if (ent.method === 8) {                                          // deflated: unpack just this song
       const stream = raw.stream().pipeThrough(new DecompressionStream("deflate-raw"));
@@ -616,6 +619,41 @@ function zipPlace(root, path) {
   return { cat, group: dirs[0] || root, sub: dirs.slice(1).join(" / ") };
 }
 const SHARED_ADS = [];
+
+// When the page is opened by "Start Leonida Radio.bat", the zips sitting next to it are
+// served over localhost; this reads any part of them on demand with Range requests.
+class HttpFile {
+  constructor(url, size, name, start = 0, end = size) { Object.assign(this, { url, size: end - start, total: size, name, start, end }); }
+  slice(a = 0, b = this.size) { return new HttpFile(this.url, this.total, this.name, this.start + a, this.start + Math.min(b, this.size)); }
+  async fetch() {
+    if (this.size <= 0) return new Response(new Uint8Array(0));
+    const r = await fetch(this.url, { headers: { Range: `bytes=${this.start}-${this.end - 1}` } });
+    if (r.status !== 206 && !(r.status === 200 && this.start === 0 && this.end === this.total)) throw new Error("the launcher didn't send that part of the zip (status " + r.status + ")");
+    return r;
+  }
+  async arrayBuffer() { return (await this.fetch()).arrayBuffer(); }
+  stream() {
+    const self = this;
+    let reader;
+    return new ReadableStream({
+      async pull(ctl) {
+        if (!reader) reader = (await self.fetch()).body.getReader();
+        const { done, value } = await reader.read();
+        done ? ctl.close() : ctl.enqueue(value);
+      }
+    });
+  }
+}
+const LAUNCHED = location.protocol === "http:" && /^(localhost|127\.0\.0\.1)$/.test(location.hostname);
+async function loadLauncherZips() {
+  if (!LAUNCHED) return;
+  try {
+    const list = await (await fetch("__zips", { cache: "no-store" })).json();
+    if (!list.length) return;
+    $("counts").textContent = "Opening your zips...";
+    await addZips(list.map(z => new HttpFile(encodeURIComponent(z.name), z.size, z.name)));
+  } catch (err) { console.warn("launcher zips:", err); }
+}
 
 async function addZips(files) {
   let total = 0;
@@ -683,7 +721,7 @@ async function updateReopen() {
   savedZips = ZipStore.ok ? await ZipStore.all() : [];
   const loaded = new Set([...seen].map(k => k.split("/")[0]));
   const missing = savedZips.filter(h => !loaded.has(h.name.replace(/\.zip$/i, "")));
-  $("reopen").hidden = !missing.length;
+  $("reopen").hidden = !missing.length || LAUNCHED;
   $("reopen").textContent = `Reopen my zips (${missing.length})`;
 }
 $("reopen").onclick = async () => {
@@ -1695,6 +1733,7 @@ document.addEventListener("keydown", e => {
 
 renderAll();
 updateReopen();
+loadLauncherZips();
 loadHosted();
 loadSavedCustom();
 </script>
