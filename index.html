@@ -428,8 +428,8 @@ async function loadHosted() {
     for (const st of data.stations || []) {
       for (const t of st.tracks || []) {
         entries.push({
-          path: "hosted/" + t.path,
-          url: t.path.split("/").map(encodeURIComponent).join("/"),
+          path: "hosted/" + (t.path || t.url),
+          url: t.url || t.path.split("/").map(encodeURIComponent).join("/"),
           size: t.size, title: t.title || prettify(t.name), group: st.name
         });
       }

@@ -1,0 +1,71 @@
+name: Stations from a release or link
+
+# Attach station zips (up to 2 GB each) to a published release,
+# or run this workflow by hand with a direct download link to a zip.
+on:
+  release:
+    types: [published]
+  workflow_dispatch:
+    inputs:
+      url:
+        description: "Direct download link to a station zip"
+        required: true
+      tag:
+        description: "Release to store the songs in (made if it doesn't exist)"
+        required: false
+        default: "stations"
+
+permissions:
+  contents: write
+
+concurrency:
+  group: stations
+  cancel-in-progress: false
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    env:
+      GH_TOKEN: ${{ github.token }}
+      TAG: ${{ github.event.release.tag_name || inputs.tag || 'stations' }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Make sure the release exists
+        run: |
+          gh release view "$TAG" -R "$GITHUB_REPOSITORY" >/dev/null 2>&1 || \
+            gh release create "$TAG" -R "$GITHUB_REPOSITORY" --title "Stations" --notes "Audio for Leonida Radio stations."
+
+      - name: Get the zips
+        env:
+          URL: ${{ inputs.url }}
+        run: |
+          mkdir -p _incoming
+          if [ -n "$URL" ]; then
+            NAME=$(python3 -c "import os,sys,re,urllib.parse as u; n=os.path.basename(u.unquote(u.urlparse(sys.argv[1]).path)); n=re.sub(r'[^A-Za-z0-9._ -]','',n) or 'Station'; print(n if n.lower().endswith('.zip') else n+'.zip')" "$URL")
+            curl -fL --retry 3 -o "_incoming/$NAME" "$URL"
+          else
+            gh release download "$TAG" -R "$GITHUB_REPOSITORY" --pattern "*.zip" --pattern "*.ZIP" -D _incoming || true
+          fi
+          ls -la _incoming
+
+      - name: Upload songs and update the station list
+        run: python scripts/release_stations.py _incoming/*.zip
+
+      - name: Remove the original zips from the release
+        if: ${{ !inputs.url }}
+        run: |
+          for f in _incoming/*; do
+            gh release delete-asset "$TAG" "$(basename "$f")" -R "$GITHUB_REPOSITORY" -y || true
+          done
+
+      - name: Rebuild stations.json and commit
+        run: |
+          python scripts/build_stations.py
+          git config user.name "github-actions[bot]"
+          git config user.email "41898283+github-actions[bot]@users.noreply.github.com"
+          git add release-stations.json stations.json
+          if git diff --cached --quiet; then echo "Nothing new"; else git commit -m "Add release stations ($TAG)"; git pull --rebase; git push; fi

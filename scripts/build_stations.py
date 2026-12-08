@@ -65,6 +65,14 @@ def main():
     if loose:
         stations.append({"name": "Leonida Radio", "tracks": [
             {"name": f.stem, "path": f.relative_to(ROOT).as_posix(), "size": f.stat().st_size} for f in loose]})
+    rel = ROOT / "release-stations.json"
+    if rel.exists():
+        by_name = {s["name"]: s for s in stations}
+        for rs in json.loads(rel.read_text("utf-8")).get("stations", []):
+            if rs["name"] in by_name:
+                by_name[rs["name"]]["tracks"] += rs["tracks"]
+            else:
+                stations.append(rs)
     (ROOT / "stations.json").write_text(json.dumps({"stations": stations}, indent=1, ensure_ascii=False) + "\n", encoding="utf-8")
     print(f"{len(stations)} stations in stations.json")
 
