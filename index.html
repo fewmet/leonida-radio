@@ -158,7 +158,11 @@
   .modal label { font-size: 13px; color: var(--dim); display: flex; flex-direction: column; gap: 5px; }
   .modal textarea { resize: vertical; min-height: 90px; }
   .add-rows { display: flex; flex-direction: column; gap: 8px; max-height: 46vh; overflow: auto; }
-  .add-row { display: grid; grid-template-columns: 150px 1fr 160px 30px; gap: 6px; align-items: center; }
+  .add-row { display: grid; grid-template-columns: 1fr 200px 30px; gap: 6px; align-items: center; }
+  .seg { display: flex; gap: 4px; background: var(--panel2); border: 1px solid var(--line); border-radius: 999px; padding: 4px; align-self: flex-start; }
+  .seg button { background: none; border: none; border-radius: 999px; padding: 7px 16px; font-weight: 700; color: var(--dim); }
+  .seg button.on { background: var(--grad); color: #160d14; }
+  .upl { color: var(--teal); font-size: 13px; text-decoration: none; }
   .add-row button { background: none; border: none; color: var(--dim); font-size: 18px; }
   .add-row button:hover { color: var(--pink); }
   @media (max-width: 760px) { .add-row { grid-template-columns: 1fr 1fr; } }
@@ -237,13 +241,22 @@
   </div>
   <div class="modal wide" id="adminPanel" hidden>
     <div class="atabs">
-      <button data-at="add" class="on">Add stations</button>
-      <button data-at="edit">Edit stations</button>
+      <button data-at="add" class="on">Upload</button>
+      <button data-at="edit">Edit</button>
     </div>
     <div id="atAdd">
-    <div class="status">Each line becomes its own station, show or music folder. A zip with folders inside makes one per folder.</div>
+    <label>Upload to</label>
+    <div class="seg" id="addType">
+      <button data-t="radio" class="on">Radio</button>
+      <button data-t="music">Music</button>
+      <button data-t="talk">Podcasts &amp; talk</button>
+    </div>
+    <div class="status" id="addHelp"></div>
     <div class="add-rows" id="addRows"></div>
-    <button class="btn" id="addRow" style="align-self:flex-start">+ Another one</button>
+    <div style="display:flex;gap:14px;align-items:center;flex-wrap:wrap">
+      <button class="btn" id="addRow">+ Another zip</button>
+      <a class="upl" href="https://imgur.gg/" target="_blank" rel="noopener">Upload a zip to imgur.gg &#8599;</a>
+    </div>
     <label>Release to store it in
       <input id="tagIn" value="stations">
     </label>
@@ -636,26 +649,37 @@ $("loginGo").onclick = async () => {
 $("tokenIn").onkeydown = e => { if (e.key === "Enter") $("loginGo").click(); };
 $("logout").onclick = () => { store.set("token", ""); renderAll(); showAdmin(); };
 const TYPES = { radio: "Radio station", talk: "Podcast / talk", music: "Music" };
+const HELP = {
+  radio: "Each folder inside the zip becomes its own radio station, named after the folder. A zip with just audio files in it is one station: give it a name, or it uses the zip's name.",
+  music: "Each folder inside the zip becomes its own music folder (album, playlist, artist...), named after the folder. A zip with just songs in it is one folder: give it a name, or it uses the zip's name.",
+  talk: "Each folder inside the zip becomes its own show, named after the folder, with its files as episodes. A zip with just episodes in it is one show: give it a name, or it uses the zip's name."
+};
+let addType = "radio";
+function setAddType(t) {
+  addType = t;
+  document.querySelectorAll("#addType button").forEach(b => b.classList.toggle("on", b.dataset.t === t));
+  $("addHelp").textContent = HELP[t];
+  $("addGo").textContent = { radio: "Add to Radio", music: "Add to Music", talk: "Add to Podcasts & talk" }[t];
+}
+document.querySelectorAll("#addType button").forEach(b => b.onclick = () => setAddType(b.dataset.t));
 function addRow(focus) {
   const row = document.createElement("div");
   row.className = "add-row";
-  row.innerHTML = `<select>${Object.entries(TYPES).map(([k, v]) => `<option value="${k}">${v}</option>`).join("")}</select>
-    <input class="r-url" placeholder="https://imgur.gg/f/...">
+  row.innerHTML = `<input class="r-url" placeholder="imgur.gg link to the zip, like https://imgur.gg/f/...">
     <input class="r-name" placeholder="Name (optional)">
     <button title="Remove">&times;</button>`;
-  const prev = $("addRows").lastElementChild;
-  if (prev) row.querySelector("select").value = prev.querySelector("select").value;
   row.querySelector("button").onclick = () => { row.remove(); if (!$("addRows").children.length) addRow(); };
   row.querySelector(".r-url").onkeydown = e => { if (e.key === "Enter") { e.preventDefault(); addRow(true); } };
   $("addRows").appendChild(row);
   if (focus) row.querySelector(".r-url").focus();
 }
 addRow();
+setAddType("radio");
 $("addRow").onclick = () => addRow(true);
 $("addGo").onclick = async () => {
   const items = [...$("addRows").children].map(r => ({
     url: r.querySelector(".r-url").value.trim(),
-    type: r.querySelector("select").value,
+    type: addType,
     name: r.querySelector(".r-name").value.trim()
   })).filter(i => i.url);
   const tag = $("tagIn").value.trim() || "stations";
