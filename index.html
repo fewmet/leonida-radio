@@ -575,6 +575,7 @@ function applyHosted() {
 }
 
 async function loadSavedCustom() {
+  if (!store.get("token", "")) return;
   try {
     const recs = await DB.all();
     if (recs.length) addFiles(recs.map(r => ({ file: r.file, path: r.path, group: r.station, custom: true })));
@@ -612,6 +613,7 @@ $("loginGo").onclick = async () => {
     $("tokenIn").value = "";
     adminStatus("loginStatus", "");
     loadHosted();
+    renderAll();
     showAdmin();
   } catch (err) {
     store.set("token", "");
@@ -619,7 +621,7 @@ $("loginGo").onclick = async () => {
   }
 };
 $("tokenIn").onkeydown = e => { if (e.key === "Enter") $("loginGo").click(); };
-$("logout").onclick = () => { store.set("token", ""); showAdmin(); };
+$("logout").onclick = () => { store.set("token", ""); renderAll(); showAdmin(); };
 $("addGo").onclick = async () => {
   const url = $("linkIn").value.trim();
   const tag = $("tagIn").value.trim() || "stations";
@@ -845,15 +847,18 @@ function renderRadio() {
     v.querySelector("[data-add=zip]").onclick = () => $("customZip").click();
     v.querySelectorAll("[data-rm]").forEach(b => b.onclick = () => removeCustom(b.dataset.rm));
   };
-  if (!stations.length) { v.innerHTML = tools + emptyState("radio stations"); bindTools(); return; }
+  const admin = !!store.get("token", "");
+  const bar = admin ? tools : "";
+  const bind = () => { if (admin) bindTools(); };
+  if (!stations.length) { v.innerHTML = bar + (admin ? emptyState("radio stations") : `<div class="empty"><h2>No stations yet</h2><p>Check back soon.</p></div>`); bind(); return; }
   const cur = mode && mode.type === "radio" ? mode.st : null;
-  v.innerHTML = tools + `<div class="wheel-wrap"><div class="wheel" id="wheel">
+  v.innerHTML = bar + `<div class="wheel-wrap"><div class="wheel" id="wheel">
     <div class="center">
       <div class="name" id="cName">${cur ? esc(cur.name) : "Radio off"}</div>
       <div class="now" id="cNow">${cur && curTrack ? esc(curTrack.name) : "Pick a station"}</div>
       <div class="hint">Q / E to switch stations · Space to pause</div>
     </div></div></div>`;
-  bindTools();
+  bind();
   const wheel = $("wheel");
   const place = () => {
     wheel.querySelectorAll(".st").forEach(b => b.remove());
