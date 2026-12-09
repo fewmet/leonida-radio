@@ -1751,7 +1751,7 @@ function radioStep(dir, auto) {
 // A second player for the host. While it talks, the song underneath is turned down.
 const voice = new Audio();
 let voiceUrl = null, voiceSeq = 0, duck = 1, duckTimer = null, baseVol = 0.8;
-const DUCK = 0.32;
+const DUCK = 0.6;   // how loud the song stays while the host talks (1 = not turned down)
 function applyVol() { audio.volume = Math.max(0, Math.min(1, baseVol * duck)); voice.volume = baseVol; }
 function rampDuck(to, ms = 450) {
   clearInterval(duckTimer);
