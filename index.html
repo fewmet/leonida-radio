@@ -1660,6 +1660,8 @@ function songBlock(st, pools, plain) {
 }
 function buildBlock(st, pools) {
   const out = [];
+  const songs = songBlock(st, pools);
+  const hasIntro = songs[0].role === "intro";
   st.sinceAd = (st.sinceAd || 0) + 1;
   const r = Math.random();
   if (pools.ad.length && st.sinceAd >= 4 && r < 0.4) {
@@ -1668,10 +1670,11 @@ function buildBlock(st, pools) {
     if (pools.ad.length > 1 && Math.random() < 0.6) out.push(pick(pools.ad));
     if (pools.news.length && Math.random() < 0.25) out.push(pick(pools.news));
     if (pools.id.length) out.push(pick(pools.id));
-  } else if (pools.links.length && r < 0.55) out.push(pick(timeLinks(pools.links)));
-  else if (pools.dj.length && r < 0.65) out.push(pick(pools.dj));
+  } else if (!hasIntro && pools.links.length && r < 0.55) out.push(pick(timeLinks(pools.links)));
+  else if (!hasIntro && pools.dj.length && r < 0.65) out.push(pick(pools.dj));
   else if (pools.id.length && r < 0.8) out.push(pick(pools.id));
-  return out.concat(songBlock(st, pools));
+  // only one bit of host talk goes over a song's start: an ID can come before it on its own
+  return out.concat(songs);
 }
 function stationNext(st, songOnly) {
   if (!isProgrammed(st)) {
@@ -1726,8 +1729,9 @@ function radioStep(dir, auto) {
     if (st.cur) st.hist.push(st.cur);
     if (st.hist.length > 50) st.hist.shift();
     let t = stationNext(st, !auto);   // skipping by hand jumps to the next song
-    // the DJ's intro plays over the start of its song, like in the game
-    if (t && t.role === "intro" && st.queue && st.queue[0] && /^(song|talk)$/.test(st.queue[0].role)) {
+    // host talk right before a song (its intro, or a general link/break) plays over
+    // the start of that song, like in the game
+    if (t && /^(intro|link|dj)$/.test(t.role) && st.queue && st.queue[0] && /^(song|talk)$/.test(st.queue[0].role)) {
       const song = st.queue.shift();
       st.cur = song;
       load(song, 0);
