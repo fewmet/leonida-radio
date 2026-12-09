@@ -183,6 +183,10 @@
   .ctl .pp { background: var(--grad); color: #160d14; width: 42px; height: 42px; }
   .ctl .tog { font-size: 12px; width: auto; padding: 0 10px; border-radius: 999px; color: var(--dim); }
   .ctl .tog.on { color: var(--teal); }
+  .breaks { gap: 4px; flex-wrap: wrap; }
+  .breaks .lbl { font: 700 11px var(--cond); letter-spacing: 1.5px; text-transform: uppercase; color: var(--dim); margin-right: 4px; }
+  .breaks .tog { height: 26px; border: 1px solid #ffffff1c; }
+  .breaks .tog.on { border-color: #4fe3c255; background: #4fe3c214; }
   .ctl .vol { margin-left: auto; display: flex; align-items: center; gap: 6px; color: var(--dim); font-size: 12px; }
   .ctl .vol input { width: 80px; }
   .seek { display: flex; align-items: center; gap: 8px; font-size: 11px; color: var(--dim); }
@@ -446,6 +450,13 @@
     <button id="next" title="Next (Shift + Right)">&#9197;</button>
     <button class="tog on" id="fx" title="Tuning static when you switch stations">Static</button>
     <span class="vol"><input type="range" id="vol" min="0" max="1" step="0.01" value="0.8" title="Volume"></span>
+  </div>
+  <div class="ctl breaks" id="breaks" title="What the radio stations play between songs">
+    <span class="lbl">On air</span>
+    <button class="tog" data-k="ads" title="Ad breaks every few songs">Ads</button>
+    <button class="tog" data-k="news" title="News bulletins">News</button>
+    <button class="tog" data-k="host" title="The host talking over song intros and endings">Host</button>
+    <button class="tog" data-k="ids" title="Station IDs and jingles">IDs</button>
   </div>
   <span id="err" class="err"></span>
 </footer>
@@ -1649,7 +1660,10 @@ function nextSong(st, pools) {
   if (st.recent.length > 10) st.recent.shift();
   return pools.songs[i];
 }
+// On air toggles: what stations play between songs
+const ONAIR = Object.assign({ ads: true, news: true, host: true, ids: true }, store.get("onair", {}));
 function songBlock(st, pools, plain) {
+  if (!ONAIR.host) plain = true;
   const song = nextSong(st, pools);
   const k = song.role === "song" ? songKey(song.name) : "";
   const out = [];
@@ -1664,16 +1678,21 @@ function buildBlock(st, pools) {
   const hasIntro = songs[0].role === "intro";
   st.sinceAd = (st.sinceAd || 0) + 1;
   const r = Math.random();
-  if (pools.ad.length && st.sinceAd >= 4 && r < 0.4) {
+  const ads = ONAIR.ads ? pools.ad : [], news = ONAIR.news ? pools.news : [];
+  const ids = ONAIR.ids ? pools.id : [], links = ONAIR.host ? pools.links : [], dj = ONAIR.host ? pools.dj : [];
+  if ((ads.length || news.length) && st.sinceAd >= 4 && r < 0.4) {
     st.sinceAd = 0;
-    out.push(pick(pools.ad));
-    if (pools.ad.length > 1 && Math.random() < 0.6) out.push(pick(pools.ad));
-    if (pools.news.length && Math.random() < 0.25) out.push(pick(pools.news));
-    if (pools.id.length) out.push(pick(pools.id));
+    if (ads.length) {
+      out.push(pick(ads));
+      if (ads.length > 1 && Math.random() < 0.6) out.push(pick(ads));
+    }
+    // with ads off, a break is just the news
+    if (news.length && (!ads.length || Math.random() < 0.25)) out.push(pick(news));
+    if (ids.length) out.push(pick(ids));
   } else if (hasIntro) { /* the song's own intro is the host talk this time */ }
-  else if (pools.links.length && r < 0.55) out.push(pick(timeLinks(pools.links)));
-  else if (pools.dj.length && r < 0.65) out.push(pick(pools.dj));
-  else if (pools.id.length && r < 0.8) out.push(pick(pools.id));
+  else if (links.length && r < 0.55) out.push(pick(timeLinks(links)));
+  else if (dj.length && r < 0.65) out.push(pick(dj));
+  else if (ids.length && r < 0.8) out.push(pick(ids));
   // only one bit of host talk goes over a song's start: an ID can come before it on its own
   return out.concat(songs);
 }
@@ -1956,6 +1975,22 @@ $("pp").onclick = () => {
 };
 $("next").onclick = () => step(1);
 $("prev").onclick = () => step(-1);
+// turning something off also takes it out of what's already lined up
+const ONAIR_ROLES = { ads: ["ad"], news: [], host: ["intro", "outro", "link", "dj"], ids: ["id"] };
+function renderOnAir() { document.querySelectorAll("#breaks .tog").forEach(b => b.classList.toggle("on", !!ONAIR[b.dataset.k])); }
+document.querySelectorAll("#breaks .tog").forEach(b => b.onclick = () => {
+  const k = b.dataset.k;
+  ONAIR[k] = !ONAIR[k];
+  store.set("onair", ONAIR);
+  renderOnAir();
+  if (!ONAIR[k]) {
+    const newsSet = new Set([...(CATS.talk.get("News") || { tracks: [] }).tracks]);
+    for (const st of CATS.radio.values()) if (st.queue)
+      st.queue = st.queue.filter(t => !(ONAIR_ROLES[k].includes(t.role) || (k === "news" && newsSet.has(t))));
+    if (k === "host" && voice.vtrack) stopVoice();
+  }
+});
+renderOnAir();
 $("fx").onclick = () => { staticFx = !staticFx; $("fx").classList.toggle("on", staticFx); store.set("static", staticFx); };
 $("vol").oninput = () => { baseVol = +$("vol").value; applyVol(); store.set("vol", baseVol); };
 
