@@ -1562,9 +1562,9 @@ function shuffled(n) {
 }
 
 let loadSeq = 0;
-async function load(track, startAt) {
+async function load(track, startAt, keepVoice) {
   const seq = ++loadSeq;
-  stopVoice();
+  if (!keepVoice) stopVoice();
   curTrack = track;
   $("err").textContent = "";
   updateNowPlaying();
@@ -1800,17 +1800,30 @@ voice.onended = () => {
 };
 audio.addEventListener("play", () => { if (voice.vtrack && voice.paused && voice.src && voice.currentTime > 0 && !voice.ended) voice.play().catch(() => {}); });
 audio.addEventListener("pause", () => { if (!audio.ended) voice.pause(); });
-// Outros: near the end of a song, load its outro, then start it so the host
-// talks over the song's last seconds (as long as the outro is, up to 14s).
+// Host talk across the change between songs, like the game:
+// - an outro starts over the last seconds of its song (as long as it is, up to 14s)
+// - an intro, link or ID before the next song starts a few seconds before this song ends
+//   and keeps going over the start of the next one
 audio.addEventListener("timeupdate", () => {
   const st = mode && mode.type === "radio" ? mode.st : null;
-  const next = st && st.queue && st.queue[0];
-  if (!next || next.role !== "outro" || !curTrack || !/^(song|talk)$/.test(curTrack.role) || !audio.duration) return;
+  if (!st || !curTrack || !/^(song|talk)$/.test(curTrack.role) || !audio.duration) return;
+  // plan what comes next ahead of time, so the host can start before this song ends
+  if ((!st.queue || !st.queue.length) && audio.duration - audio.currentTime <= 25 && isProgrammed(st)) {
+    const pools = stationPools(st);
+    if (pools.songs.length) st.queue = buildBlock(st, pools);
+  }
+  const q = st.queue || [];
+  const next = q[0];
+  if (!next) return;
+  const isOutro = next.role === "outro";
+  const isLead = /^(intro|link|dj|id)$/.test(next.role) && q[1] && /^(song|talk)$/.test(q[1].role);
+  if (!isOutro && !isLead) return;
   const left = audio.duration - audio.currentTime;
   if (voice.vtrack === next) {
     if (!voice.paused || voice.currentTime > 0) return;
-    const lead = Math.min(isFinite(voice.duration) ? voice.duration : 8, 14);
-    if (left <= lead) { st.queue.shift(); startVoice(); }
+    const vd = isFinite(voice.duration) ? voice.duration : 8;
+    const lead = isOutro ? Math.min(vd, 14) : Math.min(vd * 0.45, 7);
+    if (left <= lead) { q.shift(); startVoice(); }
   } else if (left <= 25 && !(voice.vtrack && !voice.paused)) voiceOver(next, true);
 });
 
@@ -1852,7 +1865,21 @@ function cycleStation(dir) {
 
 audio.onended = () => {
   if (curTrack && curTrack.cat === "talk") store.set("pos:" + curTrack.key, 0);
-  if (mode && mode.type === "radio") { if (voice.vtrack && !voice.paused) return; radioStep(1, true); } else step(1);
+  if (mode && mode.type === "radio") {
+    if (voice.vtrack && !voice.paused) {
+      // the host is still talking: if a song is next, start it under the voice; otherwise wait for them
+      const st = mode.st;
+      // still talking from the last song: skip a second bit of talk and go straight to the song under it
+      if (st.queue && st.queue[0] && /^(intro|link|dj|id)$/.test(st.queue[0].role) && st.queue[1] && /^(song|talk)$/.test(st.queue[1].role)) st.queue.shift();
+      const n = st.queue && st.queue[0];
+      if (n && /^(song|talk)$/.test(n.role)) {
+        st.hist = st.hist || []; if (st.cur) st.hist.push(st.cur);
+        st.queue.shift(); st.cur = n; load(n, 0, true);
+      }
+      return;
+    }
+    radioStep(1, true);
+  } else step(1);
 };
 let lastSave = 0;
 audio.addEventListener("timeupdate", () => {
