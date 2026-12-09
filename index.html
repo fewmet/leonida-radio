@@ -1670,8 +1670,9 @@ function buildBlock(st, pools) {
     if (pools.ad.length > 1 && Math.random() < 0.6) out.push(pick(pools.ad));
     if (pools.news.length && Math.random() < 0.25) out.push(pick(pools.news));
     if (pools.id.length) out.push(pick(pools.id));
-  } else if (!hasIntro && pools.links.length && r < 0.55) out.push(pick(timeLinks(pools.links)));
-  else if (!hasIntro && pools.dj.length && r < 0.65) out.push(pick(pools.dj));
+  } else if (hasIntro) { /* the song's own intro is the host talk this time */ }
+  else if (pools.links.length && r < 0.55) out.push(pick(timeLinks(pools.links)));
+  else if (pools.dj.length && r < 0.65) out.push(pick(pools.dj));
   else if (pools.id.length && r < 0.8) out.push(pick(pools.id));
   // only one bit of host talk goes over a song's start: an ID can come before it on its own
   return out.concat(songs);
@@ -1731,7 +1732,7 @@ function radioStep(dir, auto) {
     let t = stationNext(st, !auto);   // skipping by hand jumps to the next song
     // host talk right before a song (its intro, or a general link/break) plays over
     // the start of that song, like in the game
-    if (t && /^(intro|link|dj)$/.test(t.role) && st.queue && st.queue[0] && /^(song|talk)$/.test(st.queue[0].role)) {
+    if (t && /^(intro|link|dj|id)$/.test(t.role) && st.queue && st.queue[0] && /^(song|talk)$/.test(st.queue[0].role)) {
       const song = st.queue.shift();
       st.cur = song;
       load(song, 0);
